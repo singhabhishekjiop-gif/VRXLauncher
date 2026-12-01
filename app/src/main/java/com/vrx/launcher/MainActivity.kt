@@ -40,6 +40,7 @@ class MainActivity : Activity() {
     private var musicPlayer: MediaPlayer? = null
     private var selectedMusicName: String = "No track selected"
     private val preferences by lazy { getSharedPreferences("vrx_settings", MODE_PRIVATE) }
+    private val runtimeManager by lazy { RuntimeManager(this) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -182,9 +183,82 @@ class MainActivity : Activity() {
         panel.addView(settingRow("GAME LANGUAGE", preferences.getString("game_language", "System default") ?: "System default") {
             chooseSetting("Game language", arrayOf("System default", "English", "Hindi")) { v -> preferences.edit().putString("game_language", v).apply(); showGameSettingsPanel() }
         })
-        panel.addView(settingRow("JAVA RUNTIME", "Runtime environment manager") { showMessage("Java runtime manager will be connected to runtime downloads.") })
+        panel.addView(settingRow("JAVA RUNTIME", "Install and select Java 8, 17, 21 or 25") { showJavaRuntimePanel() })
         panel.addView(panelButton("BACK", "Settings categories").apply { setOnClickListener { showSettingsPanel() } })
         showPanel("VRX • GAME", panel)
+    }
+
+    private fun showJavaRuntimePanel() {
+        val panel = panelContainer()
+        panel.addView(panelTitle("JAVA RUNTIME MANAGER"))
+        panel.addView(panelSubtitle("Android-optimized OpenJDK runtimes • downloads require internet"))
+        val arch = try { runtimeManager.deviceArchitecture() } catch (e: Exception) { "Unsupported" }
+        panel.addView(panelCard().apply {
+            addView(panelText("DEVICE ARCHITECTURE", 11, Color.rgb(204, 91, 255), true))
+            addView(panelText(arch.uppercase(), 16, Color.WHITE, true))
+        })
+        val selected = preferences.getString("selected_java_runtime", "Automatic") ?: "Automatic"
+        panel.addView(panelSubtitle("SELECTED RUNTIME  •  $selected"))
+        val installed = runtimeManager.installedRuntimes().associateBy { it.major }
+        runtimeManager.supportedVersions().forEach { version ->
+            val found = installed[version]
+            val detail = if (found != null) {
+                "INSTALLED • Java ${found.displayVersion} • Tap to select"
+            } else {
+                "DOWNLOAD • Android ${arch} • Approx. 25–40 MB"
+            }
+            panel.addView(panelButton("JAVA $version", detail) {
+                if (found != null) {
+                    preferences.edit().putString("selected_java_runtime", "Java-$version").apply()
+                    showMessage("Java $version selected. Game launch integration is the next step.")
+                    showJavaRuntimePanel()
+                } else {
+                    installJavaRuntime(version)
+                }
+            })
+        }
+        panel.addView(panelSubtitle("Runtimes install in VRX's private app storage. Downloads are checked with SHA-256 before extraction."))
+        panel.addView(panelButton("BACK", "Return to Game Settings") { showGameSettingsPanel() })
+        showPanel("VRX • JAVA RUNTIMES", panel)
+    }
+
+    private fun installJavaRuntime(version: Int) {
+        val progress = ProgressDialog(this).apply {
+            setTitle("VRX Runtime Installer")
+            setMessage("Preparing Java $version…")
+            setProgressStyle(ProgressDialog.STYLE_HORIZONTAL)
+            max = 100
+            progress = 0
+            setCancelable(false)
+            show()
+        }
+        Thread {
+            try {
+                runtimeManager.install(version) { value, message ->
+                    runOnUiThread {
+                        if (!isFinishing) {
+                            progress.progress = value
+                            progress.setMessage(message)
+                        }
+                    }
+                }
+                runOnUiThread {
+                    if (!isFinishing) {
+                        progress.dismiss()
+                        preferences.edit().putString("selected_java_runtime", "Java-$version").apply()
+                        showMessage("Java $version installed and selected successfully.")
+                        showJavaRuntimePanel()
+                    }
+                }
+            } catch (error: Exception) {
+                runOnUiThread {
+                    if (!isFinishing) {
+                        progress.dismiss()
+                        showMessage("Java $version installation failed: ${error.message ?: "unknown error"}")
+                    }
+                }
+            }
+        }.start()
     }
 
     private fun showLauncherSettingsPanel() {
@@ -368,6 +442,7 @@ class MainActivity : Activity() {
         listOf("Fabric", "Forge", "NeoForge", "Quilt", "OptiFine").forEach { item ->
             panel.addView(panelButton(item.uppercase(), "Choose a Minecraft version for $item") { openVersionManager(item) })
         }
+        panel.addView(panelButton("JAVA RUNTIME MANAGER", "Install Java 8, 17, 21 or 25") { showJavaRuntimePanel() })
         panel.addView(panelSubtitle("MODPACKS"))
         panel.addView(panelButton("IMPORT MODPACK", "Import a .mrpack or .zip archive") {
             val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
