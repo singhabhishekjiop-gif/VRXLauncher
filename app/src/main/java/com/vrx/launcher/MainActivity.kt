@@ -193,8 +193,8 @@ class MainActivity : Activity() {
             addView(panelSubtitle("Lower scale can improve performance. It will affect in-game rendering after runtime integration."))
         })
 
-        panel.addView(panelButton("VIDEO SETTINGS", "Resolution, performance, VSync and renderer") {
-            showVideoSettingsPanel()
+        panel.addView(panelButton("VIDEO SETTINGS", "Resolution, performance, VSync and renderer").apply {
+            setOnClickListener { showVideoSettingsPanel() }
         })
         panel.addView(settingRow("RENDERER", preferences.getString("renderer", "Auto") ?: "Auto") {
             chooseSetting("Renderer", arrayOf("Auto", "MobileGlues")) { value ->
