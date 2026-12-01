@@ -74,11 +74,7 @@ class MainActivity : Activity() {
         binding.openDirectory.setOnClickListener { showSettingsPanel() }
         binding.staffButton.setOnClickListener { showMessage("VRX community and staff links are coming soon.") }
         binding.editProfile.setOnClickListener { showMusicPanel() }
-        binding.playButton.setOnClickListener {
-            val selected = preferences.getString("selected_version", null)
-            if (selected.isNullOrBlank()) openVersionManager()
-            else showMessage("Selected $selected. The Minecraft runtime is not connected yet.")
-        }
+        binding.playButton.setOnClickListener { showVersionHub() }
     }
 
     private fun showAccountPanel() {
@@ -358,38 +354,39 @@ class MainActivity : Activity() {
 
     private fun showVersionHub() {
         val panel = panelContainer()
-        panel.addView(panelTitle("VERSION CENTER"))
-        panel.addView(panelSubtitle("Choose a game version or a mod loader profile"))
-        panel.addView(panelButton("VANILLA VERSIONS", "Official Minecraft releases and snapshots").apply {
-            setOnClickListener { openVersionManager() }
+        panel.addView(panelTitle("PLAY • VERSION CENTER"))
+        panel.addView(panelSubtitle("Choose a Minecraft version or mod loader"))
+        val current = preferences.getString("selected_version", "No version selected") ?: "No version selected"
+        val loader = preferences.getString("selected_loader", "Vanilla") ?: "Vanilla"
+        panel.addView(panelCard().apply {
+            addView(panelText("CURRENT PROFILE", 11, Color.rgb(204, 91, 255), true))
+            addView(panelText("$loader  •  $current", 17, Color.WHITE, true))
         })
-        listOf("Fabric", "Fabric API", "Forge", "NeoForge", "OptiFine", "Quilt", "QSL").forEach { loader ->
-            panel.addView(panelButton(loader.uppercase(), "Create a $loader profile").apply {
-                setOnClickListener {
-                    preferences.edit().putString("selected_loader", loader).apply()
-                    showMessage("$loader selected. Its installer and dependency resolver are not connected yet.")
-                }
-            })
+        panel.addView(panelSubtitle("MINECRAFT VERSIONS"))
+        panel.addView(panelButton("VANILLA", "Official Minecraft releases and snapshots") { openVersionManager("Vanilla") })
+        panel.addView(panelSubtitle("MOD LOADERS"))
+        listOf("Fabric", "Forge", "NeoForge", "Quilt", "OptiFine").forEach { item ->
+            panel.addView(panelButton(item.uppercase(), "Choose a Minecraft version for $item") { openVersionManager(item) })
         }
-        panel.addView(panelButton("IMPORT MODPACK", "Choose a .mrpack or .zip file").apply {
-            setOnClickListener {
-                val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
-                    addCategory(Intent.CATEGORY_OPENABLE)
-                    type = "*/*"
-                    putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("application/zip", "application/octet-stream"))
-                }
-                startActivityForResult(intent, REQUEST_MODPACK_FILE)
+        panel.addView(panelSubtitle("MODPACKS"))
+        panel.addView(panelButton("IMPORT MODPACK", "Import a .mrpack or .zip archive") {
+            val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                addCategory(Intent.CATEGORY_OPENABLE)
+                type = "*/*"
+                putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("application/zip", "application/octet-stream"))
             }
+            startActivityForResult(intent, REQUEST_MODPACK_FILE)
         })
-        panel.addView(panelButton("VERSION ISOLATION", "Keep profiles in separate game folders").apply {
-            setOnClickListener {
-                val enabled = !preferences.getBoolean("version_isolation", true)
-                preferences.edit().putBoolean("version_isolation", enabled).apply()
-                showMessage("Version isolation preference: " + if (enabled) "ON" else "OFF")
-            }
+        panel.addView(panelButton("VERSION ISOLATION", if (preferences.getBoolean("version_isolation", true)) "Enabled • separate profile folders" else "Disabled") {
+            val enabled = !preferences.getBoolean("version_isolation", true)
+            preferences.edit().putBoolean("version_isolation", enabled).apply()
+            showVersionHub()
         })
-        showPanel("VRX • VERSION CENTER", panel)
+        showPanel("VRX • PLAY", panel)
     }
+
+    private fun panelButton(title: String, subtitle: String, action: () -> Unit): LinearLayout =
+        panelButton(title, subtitle).apply { setOnClickListener { action() } }
 
     private fun showMusicPanel() {
         val panel = panelContainer()
@@ -421,12 +418,8 @@ class MainActivity : Activity() {
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
-    private fun openVersionManager() {
-        val progress = ProgressDialog(this).apply {
-            setMessage("Loading Minecraft versions…")
-            setCancelable(false)
-            show()
-        }
+    private fun openVersionManager(loader: String = "Vanilla") {
+        val progress = ProgressDialog(this).apply { setMessage("Loading all Minecraft versions…"); setCancelable(false); show() }
         Thread {
             try {
                 val connection = (URL(MANIFEST_URL).openConnection() as HttpURLConnection).apply {
@@ -443,37 +436,63 @@ class MainActivity : Activity() {
                 for (i in 0 until versions.length()) {
                     val item = versions.getJSONObject(i)
                     val type = item.optString("type")
-                    if (type == "release" || type == "snapshot") {
+                    if (type == "release" || type == "snapshot" || type == "old_beta" || type == "old_alpha") {
                         choices.add(Pair(item.optString("id"), item.optString("url")))
                     }
-                    if (choices.size >= 80) break
                 }
                 runOnUiThread {
                     progress.dismiss()
                     if (choices.isEmpty()) showMessage("No Minecraft versions were found.")
-                    else showVersionChoices(choices, latest)
+                    else showVersionChoices(choices, latest, loader)
                 }
             } catch (_: Exception) {
-                runOnUiThread {
-                    progress.dismiss()
-                    showMessage("Could not load versions. Check your internet connection.")
-                }
+                runOnUiThread { progress.dismiss(); showMessage("Could not load Minecraft versions. Check your internet connection.") }
             }
         }.start()
     }
 
-    private fun showVersionChoices(versions: List<Pair<String, String>>, latestRelease: String) {
-        val labels = versions.map { (id, _) ->
-            if (id == latestRelease) "$id  •  Latest release" else id
-        }.toTypedArray()
-        AlertDialog.Builder(this)
-            .setTitle("Minecraft Versions")
-            .setItems(labels) { _, which ->
-                val chosen = versions[which]
-                downloadVersionMetadata(chosen.first, chosen.second)
+    private fun showVersionChoices(versions: List<Pair<String, String>>, latestRelease: String, loader: String) {
+        val panel = panelContainer()
+        panel.addView(panelTitle("$loader • VERSION SELECTOR"))
+        panel.addView(panelSubtitle("Search and select from all official Minecraft version entries"))
+        val search = EditText(this).apply {
+            hint = "Search version, e.g. 1.20.1"
+            setSingleLine(true)
+            setTextColor(Color.WHITE)
+            setHintTextColor(Color.LTGRAY)
+            background = roundedBackground(Color.rgb(28, 15, 49), Color.rgb(177, 48, 255), 14)
+            setPadding(dp(14), dp(12), dp(14), dp(12))
+        }
+        panel.addView(search, panelParams())
+        val versionSpinner = android.widget.Spinner(this)
+        var filtered = versions
+        fun refreshList(query: String) {
+            filtered = versions.filter { it.first.contains(query.trim(), ignoreCase = true) }
+            versionSpinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item,
+                filtered.map { if (it.first == latestRelease) "${it.first}  •  Latest release" else it.first })
+        }
+        refreshList("")
+        search.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(text: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(text: CharSequence?, start: Int, before: Int, count: Int) { refreshList(text?.toString() ?: "") }
+            override fun afterTextChanged(editable: android.text.Editable?) {}
+        })
+        panel.addView(panelCard().apply {
+            addView(panelText("SELECT MINECRAFT VERSION", 12, Color.rgb(204, 91, 255), true))
+            addView(versionSpinner, LinearLayout.LayoutParams(-1, dp(52)))
+        })
+        panel.addView(panelButton("SELECT PROFILE", "Save selected version and loader") {
+            val chosen = filtered.getOrNull(versionSpinner.selectedItemPosition)
+            if (chosen == null) showMessage("No matching version. Change your search.")
+            else if (loader == "Vanilla") downloadVersionMetadata(chosen.first, chosen.second)
+            else {
+                preferences.edit().putString("selected_version", chosen.first).putString("selected_loader", loader).apply()
+                refreshSelectedVersion()
+                showMessage("$loader profile selection saved for Minecraft ${chosen.first}. Loader installation is not connected yet.")
             }
-            .setNegativeButton("Close", null)
-            .show()
+        })
+        panel.addView(panelButton("BACK TO VERSION CENTER", "Choose another version type") { showVersionHub() })
+        showPanel("VRX • VERSIONS", panel)
     }
 
     private fun downloadVersionMetadata(versionId: String, metadataUrl: String) {
