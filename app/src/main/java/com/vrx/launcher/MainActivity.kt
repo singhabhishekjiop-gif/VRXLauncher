@@ -115,6 +115,10 @@ class MainActivity : Activity() {
             "Renderer  •  ${preferences.getString("renderer", "Auto")}",
             "Resolution  •  ${preferences.getString("resolution", "Auto")}",
             "Game directory",
+            "Controls",
+            "Java runtime",
+            "Language",
+            "Appearance",
             "Reset launcher preferences",
             "About VRX Launcher"
         )
@@ -135,7 +139,23 @@ class MainActivity : Activity() {
                         showMessage("Resolution preference saved.")
                     }
                     3 -> startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), REQUEST_GAME_DIRECTORY)
-                    4 -> AlertDialog.Builder(this)
+                    4 -> chooseSetting("Controls", arrayOf("Touch controls", "Keyboard and mouse", "Controller")) { value ->
+                        preferences.edit().putString("controls", value).apply()
+                        showMessage("Control preference saved.")
+                    }
+                    5 -> chooseSetting("Java runtime", arrayOf("Auto detect", "Java 8", "Java 17", "Java 21")) { value ->
+                        preferences.edit().putString("java_runtime", value).apply()
+                        showMessage("Runtime preference saved. Runtime downloads are not connected yet.")
+                    }
+                    6 -> chooseSetting("Language", arrayOf("System default", "English", "Hindi")) { value ->
+                        preferences.edit().putString("language", value).apply()
+                        showMessage("Language preference saved. Full translations are not added yet.")
+                    }
+                    7 -> chooseSetting("Appearance", arrayOf("Purple neon", "Dark purple", "Black")) { value ->
+                        preferences.edit().putString("appearance", value).apply()
+                        showMessage("Appearance preference saved. Theme switching will be applied in a later UI pass.")
+                    }
+                    8 -> AlertDialog.Builder(this)
                         .setTitle("Reset settings?")
                         .setMessage("This resets launcher preferences but does not delete downloaded files.")
                         .setPositiveButton("Reset") { _, _ ->
@@ -146,7 +166,7 @@ class MainActivity : Activity() {
                         }
                         .setNegativeButton("Cancel", null)
                         .show()
-                    5 -> AlertDialog.Builder(this)
+                    9 -> AlertDialog.Builder(this)
                         .setTitle("VRX Launcher")
                         .setMessage("VRX Launcher 2\nA Minecraft Java launcher project for Android.")
                         .setPositiveButton("Close", null)
