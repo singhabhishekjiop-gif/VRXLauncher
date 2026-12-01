@@ -6,32 +6,16 @@ import android.net.Uri
 import android.os.Bundle
 import android.widget.ArrayAdapter
 import android.widget.Toast
-import androidx.activity.result.contract.ActivityResultContracts
 import com.vrx.launcher.databinding.ActivityMainBinding
 import java.io.File
 
 class MainActivity : Activity() {
+    companion object {
+        private const val REQUEST_IMPORT_JAR = 1001
+        private const val REQUEST_GAME_DIRECTORY = 1002
+    }
+
     private lateinit var binding: ActivityMainBinding
-
-    private val jarPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
-        if (uri != null) importJar(uri)
-    }
-
-    private val directoryPicker = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri: Uri? ->
-        if (uri != null) {
-            try {
-                contentResolver.takePersistableUriPermission(
-                    uri,
-                    Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-                )
-                getSharedPreferences("vrx_settings", MODE_PRIVATE)
-                    .edit().putString("game_directory_uri", uri.toString()).apply()
-                showMessage("Game directory selected")
-            } catch (_: Exception) {
-                showMessage("Could not save directory permission")
-            }
-        }
-    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -47,13 +31,46 @@ class MainActivity : Activity() {
         binding.newsButton.setOnClickListener { showMessage("VRX News page is not configured yet.") }
         binding.discordButton.setOnClickListener { openLink("https://discord.gg/zFnTvZEu8e") }
         binding.customControls.setOnClickListener { showMessage("Custom Controls will be added in a later milestone.") }
-        binding.installJar.setOnClickListener { jarPicker.launch(arrayOf("application/java-archive", "application/octet-stream", "*/*")) }
+        binding.installJar.setOnClickListener {
+            val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                addCategory(Intent.CATEGORY_OPENABLE)
+                type = "*/*"
+            }
+            startActivityForResult(intent, REQUEST_IMPORT_JAR)
+        }
         binding.shareLogs.setOnClickListener { shareDiagnostics() }
-        binding.openDirectory.setOnClickListener { directoryPicker.launch(null) }
+        binding.openDirectory.setOnClickListener {
+            startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), REQUEST_GAME_DIRECTORY)
+        }
         binding.staffButton.setOnClickListener { showMessage("Staff information is not configured yet.") }
         binding.editProfile.setOnClickListener { showMessage("Profiles will be added with version management.") }
         binding.playButton.setOnClickListener {
             showMessage("Minecraft runtime is not integrated yet. PLAY is not available in this starter build.")
+        }
+    }
+
+    @Deprecated("Uses the Android document picker result callback")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (resultCode != RESULT_OK) return
+        val uri = data?.data ?: return
+
+        when (requestCode) {
+            REQUEST_IMPORT_JAR -> importJar(uri)
+            REQUEST_GAME_DIRECTORY -> {
+                try {
+                    val flags = data.flags and (
+                        Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                            Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                        )
+                    contentResolver.takePersistableUriPermission(uri, flags)
+                    getSharedPreferences("vrx_settings", MODE_PRIVATE)
+                        .edit().putString("game_directory_uri", uri.toString()).apply()
+                    showMessage("Game directory selected")
+                } catch (_: Exception) {
+                    showMessage("Could not save directory permission")
+                }
+            }
         }
     }
 
