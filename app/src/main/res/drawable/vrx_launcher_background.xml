@@ -1,20 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
+        <bitmap
+            android:src="@drawable/vrx_world"
+            android:gravity="fill" />
+    </item>
+    <item>
         <shape android:shape="rectangle">
-            <gradient android:angle="0" android:startColor="#05020D" android:centerColor="#100523" android:endColor="#090316" />
+            <solid android:color="#43060016" />
         </shape>
     </item>
-    <item android:gravity="top|right">
-        <shape android:shape="oval">
-            <size android:width="650dp" android:height="500dp" />
-            <gradient android:angle="45" android:startColor="#5420A4" android:endColor="#24105D" />
-        </shape>
-    </item>
-    <item android:gravity="bottom|left">
+    <item android:gravity="bottom">
         <shape android:shape="rectangle">
-            <size android:height="150dp" />
-            <gradient android:angle="90" android:startColor="#00200A4A" android:endColor="#702B087F" />
+            <gradient
+                android:angle="90"
+                android:startColor="#00100624"
+                android:centerColor="#30100624"
+                android:endColor="#B00A0318" />
         </shape>
     </item>
 </layer-list>
