@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="vrx_background">#101010</color>
-    <color name="vrx_surface">#202020</color>
-    <color name="vrx_surface_alt">#292929</color>
-    <color name="vrx_purple">#202020</color>
-    <color name="vrx_neon">#FFFFFF</color>
+    <color name="vrx_background">#080516</color>
+    <color name="vrx_surface">#160B2D</color>
+    <color name="vrx_surface_alt">#251044</color>
+    <color name="vrx_purple">#7B12FF</color>
+    <color name="vrx_neon">#C52CFF</color>
     <color name="vrx_text">#FFFFFF</color>
-    <color name="vrx_muted">#BDBDBD</color>
+    <color name="vrx_muted">#D5C8E8</color>
     <color name="vrx_gold">#D4AF37</color>
-    <color name="vrx_accent">#B00020</color>
-    <color name="vrx_bottom">#151515</color>
+    <color name="vrx_accent">#B52CFF</color>
+    <color name="vrx_bottom">#10091F</color>
 </resources>
