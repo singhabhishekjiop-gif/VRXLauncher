@@ -39,8 +39,8 @@
 
         <Button
             android:id="@+id/newsButton"
-            android:layout_width="56dp"
-            android:layout_height="56dp"
+            android:layout_width="46dp"
+            android:layout_height="46dp"
             android:background="@drawable/vrx_icon_button"
             android:text="▦"
             android:textColor="#FFFFFF"
@@ -67,7 +67,7 @@
 
         <Button
             android:id="@+id/shareLogs"
-            android:layout_width="220dp"
+            android:layout_width="155dp"
             android:layout_height="58dp"
             android:layout_marginStart="24dp"
             android:background="@drawable/vrx_panel"
@@ -263,7 +263,8 @@
             <Button
                 android:id="@+id/playButton"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
                 android:background="@android:color/transparent"
                 android:text="▶   Play     ›"
                 android:textColor="#FFFFFF"
