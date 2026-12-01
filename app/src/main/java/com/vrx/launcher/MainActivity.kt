@@ -252,28 +252,28 @@ class MainActivity : Activity() {
 
     private fun panelContainer(): LinearLayout = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
-        setPadding(dp(20), dp(16), dp(20), dp(12))
+        setPadding(dp(16), dp(12), dp(16), dp(10))
         background = roundedBackground(Color.rgb(13, 7, 28), Color.rgb(174, 43, 255), 24)
     }
 
     private fun panelCard(): LinearLayout = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
-        setPadding(dp(14), dp(12), dp(14), dp(12))
+        setPadding(dp(12), dp(9), dp(12), dp(9))
         background = roundedBackground(Color.rgb(29, 15, 51), Color.rgb(103, 35, 157), 16)
         layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) }
     }
 
-    private fun panelTitle(value: String): TextView = panelText(value, 20, Color.WHITE, true).apply {
+    private fun panelTitle(value: String): TextView = panelText(value, 18, Color.WHITE, true).apply {
         letterSpacing = 0.08f
         setPadding(0, 0, 0, dp(4))
     }
 
-    private fun panelSubtitle(value: String): TextView = panelText(value, 12, Color.rgb(206, 185, 225), false)
+    private fun panelSubtitle(value: String): TextView = panelText(value, 11, Color.rgb(206, 185, 225), false)
 
     private fun panelText(value: String, size: Int, color: Int, bold: Boolean): TextView =
         TextView(this).apply {
             text = value
-            textSize = size.toFloat()
+            textSize = (size * 0.90f).coerceAtLeast(9f)
             setTextColor(color)
             if (bold) setTypeface(typeface, Typeface.BOLD)
             setPadding(0, dp(3), 0, dp(3))
@@ -283,11 +283,11 @@ class MainActivity : Activity() {
         LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(15), dp(10), dp(15), dp(10))
+            setPadding(dp(12), dp(7), dp(12), dp(7))
             background = roundedBackground(Color.rgb(35, 15, 62), Color.rgb(178, 42, 255), 16)
-            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) }
-            addView(panelText(title, 15, Color.WHITE, true))
-            addView(panelText(subtitle, 11, Color.rgb(215, 180, 245), false))
+            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(7) }
+            addView(panelText(title, 13, Color.WHITE, true))
+            addView(panelText(subtitle, 10, Color.rgb(215, 180, 245), false))
             setOnTouchListener { view, event ->
                 if (event.action == android.view.MotionEvent.ACTION_DOWN)
                     view.animate().scaleX(0.98f).scaleY(0.98f).setDuration(90).start()
@@ -313,7 +313,7 @@ class MainActivity : Activity() {
         val dialog = Dialog(this)
         val page = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(18), dp(14), dp(18), dp(14))
+            setPadding(dp(14), dp(11), dp(14), dp(10))
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
                 intArrayOf(Color.rgb(8, 4, 20), Color.rgb(28, 8, 53), Color.rgb(9, 5, 22)))
         }
@@ -323,11 +323,11 @@ class MainActivity : Activity() {
             setPadding(0, 0, 0, dp(12))
         }
         val back = TextView(this).apply {
-            text = "‹"; textSize = 34f; gravity = Gravity.CENTER
+            text = "‹"; textSize = 29f; gravity = Gravity.CENTER
             setTextColor(Color.WHITE)
             background = roundedBackground(Color.rgb(42, 14, 75), Color.rgb(193, 62, 255), 14)
         }
-        top.addView(back, LinearLayout.LayoutParams(dp(48), dp(44)))
+        top.addView(back, LinearLayout.LayoutParams(dp(42), dp(40)))
         top.addView(panelText(title, 17, Color.WHITE, true).apply {
             setPadding(dp(14), 0, 0, 0)
         }, LinearLayout.LayoutParams(0, -2, 1f))
