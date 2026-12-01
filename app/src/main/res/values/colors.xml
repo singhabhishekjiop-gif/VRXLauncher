@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="vrx_background">#100B1D</color>
+    <color name="vrx_surface">#1B1230</color>
+    <color name="vrx_surface_alt">#26183F</color>
+    <color name="vrx_purple">#8B5CF6</color>
+    <color name="vrx_neon">#C084FC</color>
+    <color name="vrx_text">#FFFFFF</color>
+    <color name="vrx_muted">#B9AFCB</color>
+    <color name="vrx_gold">#D4AF37</color>
+</resources>
