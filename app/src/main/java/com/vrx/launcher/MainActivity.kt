@@ -144,7 +144,7 @@ class MainActivity : Activity() {
     private fun refreshAccountLabel() {
         val name = preferences.getString("local_account_name", "PAINN09") ?: "PAINN09"
         val type = preferences.getString("account_type", "Local account") ?: "Local account"
-        binding.shareLogs.text = "▣  $name\\n$type"
+        binding.shareLogs.text = "▣  $name\n$type"
     }
 
     private fun showSettingsPanel() {
