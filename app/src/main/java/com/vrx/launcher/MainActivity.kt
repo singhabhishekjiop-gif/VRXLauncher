@@ -217,10 +217,15 @@ class MainActivity : Activity() {
 
     private fun addPreferenceToggle(panel: LinearLayout, title: String, key: String, defaultValue: Boolean = false) {
         val enabled = preferences.getBoolean(key, defaultValue)
-        panel.addView(settingRow(title, if (enabled) "ON" else "OFF") {
-            preferences.edit().putBoolean(key, !preferences.getBoolean(key, defaultValue)).apply()
-            showSettingsPanel()
-        })
+        val row = settingRow(title, if (enabled) "ON" else "OFF") {}
+        row.setOnClickListener {
+            val next = !preferences.getBoolean(key, defaultValue)
+            preferences.edit().putBoolean(key, next).apply()
+            if (row is LinearLayout && row.childCount > 1) {
+                (row.getChildAt(1) as? TextView)?.text = if (next) "ON" else "OFF"
+            }
+        }
+        panel.addView(row)
     }
 
     private fun addPreferenceSlider(panel: LinearLayout, title: String, key: String, min: Int, max: Int, defaultValue: Int, suffix: String) {
