@@ -3,6 +3,15 @@ package com.vrx.launcher
 import android.app.Activity
 import android.app.AlertDialog
 import android.app.ProgressDialog
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.view.Gravity
+import android.view.View
+import android.view.animation.DecelerateInterpolator
+import android.widget.LinearLayout
+import android.widget.SeekBar
+import android.widget.TextView
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -28,6 +37,15 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        binding.root.alpha = 0f
+        binding.root.animate().alpha(1f).setDuration(420).setInterpolator(DecelerateInterpolator()).start()
+        listOf(binding.newsButton, binding.discordButton, binding.staffButton, binding.shareLogs, binding.openDirectory, binding.installJar, binding.editProfile, binding.playButton).forEach { button ->
+            button.setOnTouchListener { view, event ->
+                if (event.action == android.view.MotionEvent.ACTION_DOWN) view.animate().scaleX(0.97f).scaleY(0.97f).setDuration(80).start()
+                if (event.action == android.view.MotionEvent.ACTION_UP || event.action == android.view.MotionEvent.ACTION_CANCEL) view.animate().scaleX(1f).scaleY(1f).setDuration(140).start()
+                false
+            }
+        }
 
         binding.versionSpinner?.adapter = ArrayAdapter(
             this, android.R.layout.simple_spinner_dropdown_item, listOf("No version selected")
