@@ -1,13 +1,37 @@
 package com.vrx.launcher
 
 import android.app.Activity
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.widget.ArrayAdapter
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import com.vrx.launcher.databinding.ActivityMainBinding
+import java.io.File
 
 class MainActivity : Activity() {
     private lateinit var binding: ActivityMainBinding
+
+    private val jarPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+        if (uri != null) importJar(uri)
+    }
+
+    private val directoryPicker = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri: Uri? ->
+        if (uri != null) {
+            try {
+                contentResolver.takePersistableUriPermission(
+                    uri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                )
+                getSharedPreferences("vrx_settings", MODE_PRIVATE)
+                    .edit().putString("game_directory_uri", uri.toString()).apply()
+                showMessage("Game directory selected")
+            } catch (_: Exception) {
+                showMessage("Could not save directory permission")
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -20,16 +44,49 @@ class MainActivity : Activity() {
             listOf("No version installed")
         )
 
-        binding.newsButton.setOnClickListener { showMessage("VRX News") }
-        binding.discordButton.setOnClickListener { showMessage("VRX Discord") }
-        binding.customControls.setOnClickListener { showMessage("Custom Controls") }
-        binding.installJar.setOnClickListener { showMessage("Install JAR") }
-        binding.shareLogs.setOnClickListener { showMessage("Share Logs") }
-        binding.openDirectory.setOnClickListener { showMessage("Open Game Directory") }
-        binding.staffButton.setOnClickListener { showMessage("VRX Staff") }
-        binding.editProfile.setOnClickListener { showMessage("Edit Profile") }
+        binding.newsButton.setOnClickListener { showMessage("VRX News page is not configured yet.") }
+        binding.discordButton.setOnClickListener { openLink("https://discord.gg/zFnTvZEu8e") }
+        binding.customControls.setOnClickListener { showMessage("Custom Controls will be added in a later milestone.") }
+        binding.installJar.setOnClickListener { jarPicker.launch(arrayOf("application/java-archive", "application/octet-stream", "*/*")) }
+        binding.shareLogs.setOnClickListener { shareDiagnostics() }
+        binding.openDirectory.setOnClickListener { directoryPicker.launch(null) }
+        binding.staffButton.setOnClickListener { showMessage("Staff information is not configured yet.") }
+        binding.editProfile.setOnClickListener { showMessage("Profiles will be added with version management.") }
         binding.playButton.setOnClickListener {
-            showMessage("Minecraft launch engine will be integrated in a later milestone.")
+            showMessage("Minecraft runtime is not integrated yet. PLAY is not available in this starter build.")
+        }
+    }
+
+    private fun importJar(uri: Uri) {
+        Thread {
+            try {
+                val folder = File(filesDir, "imported-jars").apply { mkdirs() }
+                val destination = File(folder, "selected.jar")
+                contentResolver.openInputStream(uri)?.use { input ->
+                    destination.outputStream().use { output -> input.copyTo(output) }
+                } ?: throw IllegalStateException("Unable to read selected file")
+                runOnUiThread { showMessage("JAR saved: " + destination.name) }
+            } catch (_: Exception) {
+                runOnUiThread { showMessage("JAR import failed") }
+            }
+        }.start()
+    }
+
+    private fun shareDiagnostics() {
+        val message = "VRX Launcher diagnostic\nApp version: 0.1.0\nMinecraft runtime: not integrated yet"
+        val sendIntent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_SUBJECT, "VRX Launcher diagnostics")
+            putExtra(Intent.EXTRA_TEXT, message)
+        }
+        startActivity(Intent.createChooser(sendIntent, "Share diagnostics"))
+    }
+
+    private fun openLink(url: String) {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        } catch (_: Exception) {
+            showMessage("Could not open link")
         }
     }
 
