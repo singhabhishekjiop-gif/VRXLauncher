@@ -116,11 +116,8 @@ class RuntimeManager(private val context: Context) {
 
             val destination = File(base, "Java-$version")
             destination.deleteRecursively()
-            if (runtimeHome == staging) {
-                if (!staging.renameTo(destination)) throw IllegalStateException("Could not move runtime into its install folder.")
-            } else {
-                runtimeHome.copyRecursively(destination, overwrite = true)
-                if (!File(destination, "release").exists()) throw IllegalStateException("Could not finish runtime installation.")
+            if (!runtimeHome.renameTo(destination)) {
+                throw IllegalStateException("Could not move runtime into its install folder.")
             }
             val installedHome = findRuntimeHome(destination) ?: destination
             File(installedHome, ".vrx-runtime").writeText("VRX Java Runtime $version\n")
@@ -169,11 +166,13 @@ class RuntimeManager(private val context: Context) {
         return digest.digest().joinToString("") { "%02x".format(it) }
     }
 
-    private fun findRuntimeHome(root: File): File? {
+    private fun findRuntimeHome(root: File, depth: Int = 0): File? {
         if (File(root, "release").isFile && File(root, "bin/java").isFile) return root
+        if (depth >= 3) return null
         val children = root.listFiles()?.filter { it.isDirectory } ?: return null
         for (child in children) {
-            if (File(child, "release").isFile && File(child, "bin/java").isFile) return child
+            val found = findRuntimeHome(child, depth + 1)
+            if (found != null) return found
         }
         return null
     }
