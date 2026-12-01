@@ -19,7 +19,7 @@ class RuntimeManager(private val context: Context) {
 
     fun supportedVersions(): List<Int> {
         val arch = deviceArch()
-        return if (arch == "x86" || arch == "x86_64") listOf(8, 17, 21) else listOf(8, 17, 21, 25)
+        return if (arch == "x86") listOf(8, 17, 21) else listOf(8, 17, 21, 25)
     }
 
     fun deviceArchitecture(): String = deviceArch()
