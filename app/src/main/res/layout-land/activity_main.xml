@@ -4,20 +4,20 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:background="@drawable/vrx_launcher_background"
-    android:paddingStart="16dp"
-    android:paddingEnd="16dp"
-    android:paddingTop="6dp"
-    android:paddingBottom="8dp">
+    android:paddingStart="22dp"
+    android:paddingEnd="22dp"
+    android:paddingTop="8dp"
+    android:paddingBottom="12dp">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="68dp"
+        android:layout_height="62dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
         <ImageView
-            android:layout_width="34dp"
-            android:layout_height="34dp"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
             android:src="@drawable/vrx_crown"
             android:contentDescription="VRX logo" />
 
@@ -30,14 +30,14 @@
             android:ellipsize="end"
             android:text="VRX  │  LAUNCHER 2"
             android:textColor="#FFFFFF"
-            android:textSize="22sp"
+            android:textSize="20sp"
             android:textStyle="bold"
             android:letterSpacing="0.01" />
 
         <Button
             android:id="@+id/newsButton"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
             android:background="@drawable/vrx_icon_button_selected"
             android:text="▦"
             android:textColor="#FFFFFF"
@@ -79,8 +79,8 @@
 
         <Button
             android:id="@+id/shareLogs"
-            android:layout_width="136dp"
-            android:layout_height="48dp"
+            android:layout_width="132dp"
+            android:layout_height="46dp"
             android:layout_marginStart="12dp"
             android:background="@drawable/vrx_panel"
             android:gravity="center"
@@ -104,7 +104,7 @@
             android:background="@drawable/vrx_icon_button"
             android:text="⚙"
             android:textColor="#FFFFFF"
-            android:textSize="23sp"
+            android:textSize="21sp"
             android:minWidth="0dp"
             android:minHeight="0dp"
             android:insetTop="0dp"
@@ -209,8 +209,8 @@
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="88dp"
-        android:layout_marginTop="8dp"
+        android:layout_height="76dp"
+        android:layout_marginTop="10dp"
         android:orientation="horizontal"
         android:gravity="center_vertical">
 
@@ -225,11 +225,11 @@
             android:paddingEnd="8dp">
 
             <TextView
-                android:layout_width="36dp"
+                android:layout_width="32dp"
                 android:layout_height="wrap_content"
                 android:text="♫"
                 android:textColor="#C52CFF"
-                android:textSize="32sp" />
+                android:textSize="29sp" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -257,7 +257,7 @@
             </LinearLayout>
 
             <TextView
-                android:layout_width="92dp"
+                android:layout_width="82dp"
                 android:layout_height="wrap_content"
                 android:gravity="center"
                 android:text="|◀   ❚❚   ▶|"
@@ -267,14 +267,14 @@
 
             <View
                 android:layout_width="1dp"
-                android:layout_height="42dp"
+                android:layout_height="36dp"
                 android:layout_marginStart="5dp"
                 android:background="#8E22C9" />
 
             <Button
                 android:id="@+id/editProfile"
-                android:layout_width="88dp"
-                android:layout_height="38dp"
+                android:layout_width="82dp"
+                android:layout_height="34dp"
                 android:layout_marginStart="6dp"
                 android:background="@drawable/vrx_icon_button"
                 android:text="MUSIC ON  ◉"
