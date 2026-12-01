@@ -3,6 +3,10 @@ package com.vrx.launcher
 import android.app.Activity
 import android.app.AlertDialog
 import android.app.ProgressDialog
+import android.app.Dialog
+import android.graphics.drawable.ColorDrawable
+import android.media.MediaPlayer
+import android.widget.ScrollView
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -27,10 +31,14 @@ import java.net.URL
 class MainActivity : Activity() {
     companion object {
         private const val REQUEST_GAME_DIRECTORY = 1002
+        private const val REQUEST_MUSIC_FILE = 1003
+        private const val REQUEST_MODPACK_FILE = 1004
         private const val MANIFEST_URL = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json"
     }
 
     private lateinit var binding: ActivityMainBinding
+    private var musicPlayer: MediaPlayer? = null
+    private var selectedMusicName: String = "No track selected"
     private val preferences by lazy { getSharedPreferences("vrx_settings", MODE_PRIVATE) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -61,13 +69,11 @@ class MainActivity : Activity() {
                 .show()
         }
         binding.discordButton.setOnClickListener { openLink("https://discord.gg/zFnTvZEu8e") }
-        binding.installJar.setOnClickListener { openVersionManager() }
+        binding.installJar.setOnClickListener { showVersionHub() }
         binding.shareLogs.setOnClickListener { showAccountPanel() }
         binding.openDirectory.setOnClickListener { showSettingsPanel() }
         binding.staffButton.setOnClickListener { showMessage("VRX community and staff links are coming soon.") }
-        binding.editProfile.setOnClickListener {
-            showMessage("Music player controls are designed; audio playback will be added separately.")
-        }
+        binding.editProfile.setOnClickListener { showMusicPanel() }
         binding.playButton.setOnClickListener {
             val selected = preferences.getString("selected_version", null)
             if (selected.isNullOrBlank()) openVersionManager()
@@ -277,20 +283,109 @@ class MainActivity : Activity() {
         }
 
     private fun showPanel(title: String, content: View) {
-        val scroll = android.widget.ScrollView(this).apply {
+        val dialog = Dialog(this)
+        val page = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), dp(14), dp(18), dp(14))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(8, 4, 20), Color.rgb(28, 8, 53), Color.rgb(9, 5, 22)))
+        }
+        val top = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, 0, 0, dp(12))
+        }
+        val back = TextView(this).apply {
+            text = "‹"; textSize = 34f; gravity = Gravity.CENTER
+            setTextColor(Color.WHITE)
+            background = roundedBackground(Color.rgb(42, 14, 75), Color.rgb(193, 62, 255), 14)
+        }
+        top.addView(back, LinearLayout.LayoutParams(dp(48), dp(44)))
+        top.addView(panelText(title, 17, Color.WHITE, true).apply {
+            setPadding(dp(14), 0, 0, 0)
+        }, LinearLayout.LayoutParams(0, -2, 1f))
+        page.addView(top)
+        val scroll = ScrollView(this).apply {
             isFillViewport = true
+            overScrollMode = View.OVER_SCROLL_NEVER
             addView(content)
         }
-        val dialog = AlertDialog.Builder(this).setTitle(title).setView(scroll)
-            .setNegativeButton("CLOSE", null).create()
+        page.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        dialog.setContentView(page)
+        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
         dialog.setOnShowListener {
-            content.alpha = 0f
-            content.scaleX = 0.96f
-            content.scaleY = 0.96f
-            content.animate().alpha(1f).scaleX(1f).scaleY(1f)
-                .setDuration(240).setInterpolator(DecelerateInterpolator()).start()
+            dialog.window?.setLayout(-1, -1)
+            page.alpha = 0f
+            page.translationY = dp(18).toFloat()
+            page.animate().alpha(1f).translationY(0f).setDuration(260)
+                .setInterpolator(DecelerateInterpolator()).start()
         }
+        back.setOnClickListener { dialog.dismiss() }
         dialog.show()
+        dialog.window?.setLayout(-1, -1)
+    }
+
+    private fun showVersionHub() {
+        val panel = panelContainer()
+        panel.addView(panelTitle("VERSION CENTER"))
+        panel.addView(panelSubtitle("Choose a game version or a mod loader profile"))
+        panel.addView(panelButton("VANILLA VERSIONS", "Official Minecraft releases and snapshots").apply {
+            setOnClickListener { openVersionManager() }
+        })
+        listOf("Fabric", "Fabric API", "Forge", "NeoForge", "OptiFine", "Quilt", "QSL").forEach { loader ->
+            panel.addView(panelButton(loader.uppercase(), "Create a $loader profile").apply {
+                setOnClickListener {
+                    preferences.edit().putString("selected_loader", loader).apply()
+                    showMessage("$loader selected. Its installer and dependency resolver are not connected yet.")
+                }
+            })
+        }
+        panel.addView(panelButton("IMPORT MODPACK", "Choose a .mrpack or .zip file").apply {
+            setOnClickListener {
+                val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                    addCategory(Intent.CATEGORY_OPENABLE)
+                    type = "*/*"
+                    putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("application/zip", "application/octet-stream"))
+                }
+                startActivityForResult(intent, REQUEST_MODPACK_FILE)
+            }
+        })
+        panel.addView(panelButton("VERSION ISOLATION", "Keep profiles in separate game folders").apply {
+            setOnClickListener {
+                val enabled = !preferences.getBoolean("version_isolation", true)
+                preferences.edit().putBoolean("version_isolation", enabled).apply()
+                showMessage("Version isolation preference: " + if (enabled) "ON" else "OFF")
+            }
+        })
+        showPanel("VRX • VERSION CENTER", panel)
+    }
+
+    private fun showMusicPanel() {
+        val panel = panelContainer()
+        panel.addView(panelTitle("VRX MUSIC PLAYER"))
+        panel.addView(panelSubtitle("Play audio files stored on your device"))
+        panel.addView(panelCard().apply { addView(panelText(selectedMusicName, 15, Color.WHITE, true)) })
+        panel.addView(panelButton("CHOOSE AUDIO", "Select MP3, M4A or other supported audio").apply {
+            setOnClickListener {
+                val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                    addCategory(Intent.CATEGORY_OPENABLE)
+                    type = "audio/*"
+                }
+                startActivityForResult(intent, REQUEST_MUSIC_FILE)
+            }
+        })
+        panel.addView(panelButton("PLAY / PAUSE", "Control the selected local track").apply {
+            setOnClickListener {
+                val player = musicPlayer
+                if (player == null) showMessage("Choose an audio file first.")
+                else if (player.isPlaying) { player.pause(); showMessage("Music paused.") }
+                else { player.start(); showMessage("Music playing.") }
+            }
+        })
+        panel.addView(panelButton("STOP", "Stop current playback").apply {
+            setOnClickListener { musicPlayer?.let { it.pause(); it.seekTo(0) } }
+        })
+        showPanel("VRX • MUSIC", panel)
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
@@ -392,6 +487,30 @@ class MainActivity : Activity() {
     @Deprecated("Uses Android's document picker result callback")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (resultCode == RESULT_OK && requestCode == REQUEST_MUSIC_FILE) {
+            val uri = data?.data ?: return
+            try {
+                musicPlayer?.release()
+                musicPlayer = MediaPlayer().apply {
+                    setDataSource(this@MainActivity, uri)
+                    prepare()
+                    start()
+                }
+                selectedMusicName = uri.lastPathSegment?.substringAfterLast('/') ?: "Selected audio"
+                showMessage("Music started.")
+            } catch (_: Exception) { showMessage("This audio file could not be played.") }
+            return
+        }
+        if (resultCode == RESULT_OK && requestCode == REQUEST_MODPACK_FILE) {
+            val uri = data?.data ?: return
+            try {
+                val folder = File(filesDir, "modpacks").apply { mkdirs() }
+                val file = File(folder, "imported_modpack_${System.currentTimeMillis()}.zip")
+                contentResolver.openInputStream(uri)?.use { input -> file.outputStream().use { input.copyTo(it) } }
+                showMessage("Modpack archive imported. Automatic installation is not connected yet.")
+            } catch (_: Exception) { showMessage("Could not import this modpack file.") }
+            return
+        }
         if (requestCode == REQUEST_GAME_DIRECTORY && resultCode == RESULT_OK) {
             val uri: Uri = data?.data ?: return
             try {
@@ -414,6 +533,12 @@ class MainActivity : Activity() {
 
     private fun showMessage(message: String) {
         Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+    }
+
+    override fun onDestroy() {
+        musicPlayer?.release()
+        musicPlayer = null
+        super.onDestroy()
     }
     private fun chooseSetting(title: String, options: Array<String>, onSelected: (String) -> Unit) {
         AlertDialog.Builder(this)
