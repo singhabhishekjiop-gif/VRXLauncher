@@ -8,11 +8,11 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="14dp">
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="56dp"
+            android:layout_height="54dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
             <TextView
@@ -20,234 +20,125 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="VRX"
-                android:textColor="@color/vrx_neon"
-                android:textSize="27sp"
+                android:textColor="@color/vrx_text"
+                android:textSize="25sp"
                 android:textStyle="bold" />
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:padding="8dp"
-                android:text="⌂   ◈   ♙"
-                android:textColor="@color/vrx_text"
-                android:textSize="20sp" />
             <Button
-                android:id="@+id/settingsButton"
+                android:id="@+id/newsButton"
+                style="@style/VrxMenuButton"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:minWidth="0dp"
-                android:text="⚙"
-                android:textColor="@color/vrx_text"
-                android:backgroundTint="@color/vrx_surface_alt" />
+                android:layout_height="42dp"
+                android:text="NEWS" />
+            <Button
+                android:id="@+id/discordButton"
+                style="@style/VrxMenuButton"
+                android:layout_width="wrap_content"
+                android:layout_height="42dp"
+                android:layout_marginStart="8dp"
+                android:text="DISCORD" />
         </LinearLayout>
 
-        <FrameLayout
+        <View
             android:layout_width="match_parent"
-            android:layout_height="190dp"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/vrx_panel">
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:padding="16dp">
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="VRX LAUNCHER"
-                    android:textColor="@color/vrx_neon"
-                    android:textSize="25sp"
-                    android:textStyle="bold" />
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="MINECRAFT JAVA EDITION"
-                    android:textColor="@color/vrx_text"
-                    android:textSize="13sp"
-                    android:letterSpacing="0.12" />
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:text="YOUR WORLD. YOUR ADVENTURE."
-                    android:textColor="@color/vrx_muted"
-                    android:textSize="11sp" />
-            </LinearLayout>
-        </FrameLayout>
+            android:layout_height="2dp"
+            android:layout_marginTop="4dp"
+            android:background="@color/vrx_accent" />
+
+        <Button
+            android:id="@+id/customControls"
+            style="@style/VrxMenuButton"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginTop="18dp"
+            android:text="CUSTOM CONTROLS" />
+
+        <Button
+            android:id="@+id/installJar"
+            style="@style/VrxMenuButton"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginTop="10dp"
+            android:text="INSTALL JAR" />
+
+        <Button
+            android:id="@+id/shareLogs"
+            style="@style/VrxMenuButton"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginTop="10dp"
+            android:text="SHARE LOGS" />
+
+        <Button
+            android:id="@+id/openDirectory"
+            style="@style/VrxMenuButton"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginTop="10dp"
+            android:text="OPEN GAME DIRECTORY" />
+
+        <Button
+            android:id="@+id/staffButton"
+            style="@style/VrxMenuButton"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginTop="10dp"
+            android:text="STAFF" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="20dp"
+            android:layout_marginBottom="14dp"
+            android:background="#444444" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
+            android:gravity="center_vertical"
             android:orientation="horizontal">
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical"
-                android:padding="12dp"
-                android:background="@drawable/vrx_panel">
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="UPDATE"
-                    android:textColor="@color/vrx_neon"
-                    android:textStyle="bold"
-                    android:textSize="13sp" />
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="7dp"
-                    android:text="VRX Launcher 0.1.0"
-                    android:textColor="@color/vrx_text"
-                    android:textSize="14sp" />
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="First independent build"
-                    android:textColor="@color/vrx_muted"
-                    android:textSize="11sp" />
-            </LinearLayout>
-            <View android:layout_width="10dp" android:layout_height="1dp" />
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical"
-                android:padding="12dp"
-                android:background="@drawable/vrx_panel">
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="WHAT'S NEW"
-                    android:textColor="@color/vrx_neon"
-                    android:textStyle="bold"
-                    android:textSize="13sp" />
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="7dp"
-                    android:text="Welcome to VRX"
-                    android:textColor="@color/vrx_text"
-                    android:textSize="14sp" />
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="More features are in development"
-                    android:textColor="@color/vrx_muted"
-                    android:textSize="11sp" />
-            </LinearLayout>
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:background="@drawable/vrx_panel"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:padding="12dp">
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical">
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="VERSIONS"
-                    android:textColor="@color/vrx_neon"
-                    android:textStyle="bold"
-                    android:textSize="13sp" />
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="5dp"
-                    android:text="No version installed yet"
-                    android:textColor="@color/vrx_muted"
-                    android:textSize="12sp" />
-            </LinearLayout>
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="SELECT  ▾"
+                android:text="VERSION"
                 android:textColor="@color/vrx_text"
-                android:textStyle="bold"
-                android:padding="8dp" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:background="@drawable/vrx_panel"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:padding="12dp">
-            <LinearLayout
+                android:textSize="13sp"
+                android:textStyle="bold" />
+            <Spinner
+                android:id="@+id/versionSpinner"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="48dp"
                 android:layout_weight="1"
-                android:orientation="vertical">
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="MUSIC"
-                    android:textColor="@color/vrx_neon"
-                    android:textStyle="bold"
-                    android:textSize="13sp" />
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="No track selected"
-                    android:textColor="@color/vrx_muted"
-                    android:textSize="11sp" />
-            </LinearLayout>
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="|◀     ▶     ▶|"
-                android:textColor="@color/vrx_text"
-                android:textSize="17sp" />
+                android:layout_marginStart="10dp"
+                android:background="@drawable/vrx_menu_background"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp" />
         </LinearLayout>
 
         <Button
-            android:id="@+id/playButton"
+            android:id="@+id/editProfile"
+            style="@style/VrxMenuButton"
             android:layout_width="match_parent"
-            android:layout_height="58dp"
-            android:layout_marginTop="16dp"
-            android:background="@drawable/vrx_play_button"
-            android:text="PLAY"
-            android:textColor="@color/vrx_text"
-            android:textSize="20sp"
-            android:textStyle="bold" />
+            android:layout_height="46dp"
+            android:layout_marginTop="10dp"
+            android:text="EDIT PROFILE" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:gravity="center"
-            android:orientation="horizontal">
-            <TextView
-                android:id="@+id/openDirectory"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:padding="10dp"
-                android:text="OPEN GAME DIRECTORY"
-                android:textColor="@color/vrx_muted"
-                android:textSize="11sp" />
-            <TextView
-                android:id="@+id/staffButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:padding="10dp"
-                android:text="STAFF"
-                android:textColor="@color/vrx_muted"
-                android:textSize="11sp" />
+            android:layout_marginTop="18dp"
+            android:background="@color/vrx_bottom"
+            android:orientation="vertical"
+            android:padding="12dp">
+            <Button
+                android:id="@+id/playButton"
+                android:layout_width="match_parent"
+                android:layout_height="60dp"
+                android:background="@drawable/vrx_play_button"
+                android:text="PLAY"
+                android:textAllCaps="true"
+                android:textColor="@color/vrx_text"
+                android:textSize="20sp"
+                android:textStyle="bold" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>
