@@ -103,8 +103,8 @@ class MainActivity : Activity() {
 
     private fun showOfflineAccountDialog(currentName: String) {
         val content = panelContainer()
-        content.addView(panelTitle("OFFLINE PROFILE"))
-        content.addView(panelSubtitle("Choose your Minecraft player name"))
+        content.addView(panelTitle("CREATE OFFLINE PROFILE"))
+        content.addView(panelSubtitle("Your local Minecraft Java player identity"))
         val nameInput = EditText(this).apply {
             setText(currentName)
             hint = "Player name"
@@ -115,9 +115,8 @@ class MainActivity : Activity() {
             setPadding(dp(16), dp(13), dp(16), dp(13))
         }
         content.addView(nameInput, panelParams())
-        AlertDialog.Builder(this)
-            .setView(content)
-            .setPositiveButton("SAVE PROFILE") { _, _ ->
+        content.addView(panelButton("SAVE OFFLINE ACCOUNT", "3–16 letters, numbers or underscores").apply {
+            setOnClickListener {
                 val name = nameInput.text.toString().trim()
                 if (name.matches(Regex("[A-Za-z0-9_]{3,16}"))) {
                     preferences.edit().putString("local_account_name", name)
@@ -126,8 +125,8 @@ class MainActivity : Activity() {
                     showMessage("Offline profile saved.")
                 } else showMessage("Use 3–16 letters, numbers or underscores.")
             }
-            .setNegativeButton("CANCEL", null)
-            .show()
+        })
+        showPanel("VRX • NEW ACCOUNT", content)
     }
 
     private fun showMicrosoftAccountInfo() {
@@ -138,7 +137,8 @@ class MainActivity : Activity() {
         info.addView(panelText("Microsoft account", 17, Color.WHITE, true))
         info.addView(panelText("Secure Xbox and Minecraft authentication will use Microsoft's official OAuth flow. VRX will never ask for or store your Microsoft password.", 13, Color.LTGRAY, false))
         content.addView(info)
-        AlertDialog.Builder(this).setView(content).setPositiveButton("OK", null).show()
+        content.addView(panelButton("BACK TO ACCOUNTS", "Close this information panel").apply { setOnClickListener { showAccountPanel() } })
+        showPanel("VRX • MICROSOFT", content)
     }
 
     private fun refreshAccountLabel() {
@@ -193,6 +193,9 @@ class MainActivity : Activity() {
             addView(panelSubtitle("Lower scale can improve performance. It will affect in-game rendering after runtime integration."))
         })
 
+        panel.addView(panelButton("VIDEO SETTINGS", "Resolution, performance, VSync and renderer") {
+            showVideoSettingsPanel()
+        })
         panel.addView(settingRow("RENDERER", preferences.getString("renderer", "Auto") ?: "Auto") {
             chooseSetting("Renderer", arrayOf("Auto", "MobileGlues")) { value ->
                 preferences.edit().putString("renderer", value).apply()
@@ -221,6 +224,46 @@ class MainActivity : Activity() {
             }
         })
         showPanel("VRX • SETTINGS", panel)
+    }
+
+    private fun showVideoSettingsPanel() {
+        val panel = panelContainer()
+        panel.addView(panelTitle("VIDEO SETTINGS"))
+        panel.addView(panelSubtitle("Balance image quality and performance"))
+        val resolution = panelText("", 14, Color.WHITE, true)
+        val scaler = SeekBar(this).apply {
+            max = 15
+            progress = ((preferences.getInt("resolution_percent", 75) - 25) / 5).coerceIn(0, 15)
+        }
+        fun updateScale() { resolution.text = "RESOLUTION SCALING     ${25 + scaler.progress * 5}%" }
+        updateScale()
+        scaler.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) { updateScale() }
+            override fun onStartTrackingTouch(seekBar: SeekBar?) {}
+            override fun onStopTrackingTouch(seekBar: SeekBar?) {
+                preferences.edit().putInt("resolution_percent", 25 + scaler.progress * 5).apply()
+            }
+        })
+        panel.addView(panelCard().apply { addView(resolution); addView(scaler) })
+        panel.addView(settingRow("PERFORMANCE MODE", if (preferences.getBoolean("performance_mode", false)) "Enabled" else "Disabled") {
+            val enabled = !preferences.getBoolean("performance_mode", false)
+            preferences.edit().putBoolean("performance_mode", enabled).apply()
+            showMessage("Performance mode preference: " + if (enabled) "ON" else "OFF")
+            showVideoSettingsPanel()
+        })
+        panel.addView(settingRow("V-SYNC", if (preferences.getBoolean("vsync", false)) "Enabled" else "Disabled") {
+            val enabled = !preferences.getBoolean("vsync", false)
+            preferences.edit().putBoolean("vsync", enabled).apply()
+            showMessage("V-Sync preference: " + if (enabled) "ON" else "OFF")
+            showVideoSettingsPanel()
+        })
+        panel.addView(settingRow("RENDERER", preferences.getString("renderer", "Auto") ?: "Auto") {
+            chooseSetting("Renderer", arrayOf("Auto", "MobileGlues")) { value ->
+                preferences.edit().putString("renderer", value).apply()
+                showVideoSettingsPanel()
+            }
+        })
+        showPanel("VRX • VIDEO", panel)
     }
 
     private fun panelContainer(): LinearLayout = LinearLayout(this).apply {
