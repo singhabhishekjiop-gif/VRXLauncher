@@ -22,7 +22,7 @@ class MainActivity : Activity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        binding.versionSpinner.adapter = ArrayAdapter(
+        binding.versionSpinner?.adapter = ArrayAdapter(
             this,
             android.R.layout.simple_spinner_dropdown_item,
             listOf("No version installed")
