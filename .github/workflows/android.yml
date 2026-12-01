@@ -28,6 +28,7 @@ jobs:
           api-level: 35
           build-tools: 35.0.0
           accept-android-sdk-licenses: true
+          tools: false
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
