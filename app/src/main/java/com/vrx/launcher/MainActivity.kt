@@ -30,20 +30,11 @@ class MainActivity : Activity() {
 
         binding.newsButton.setOnClickListener { showMessage("VRX News page is not configured yet.") }
         binding.discordButton.setOnClickListener { openLink("https://discord.gg/zFnTvZEu8e") }
-        binding.customControls.setOnClickListener { showMessage("Custom Controls will be added in a later milestone.") }
-        binding.installJar.setOnClickListener {
-            val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
-                addCategory(Intent.CATEGORY_OPENABLE)
-                type = "*/*"
-            }
-            startActivityForResult(intent, REQUEST_IMPORT_JAR)
-        }
-        binding.shareLogs.setOnClickListener { shareDiagnostics() }
-        binding.openDirectory.setOnClickListener {
-            startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), REQUEST_GAME_DIRECTORY)
-        }
+        binding.installJar.setOnClickListener { showMessage("Version manager is coming soon.") }
+        binding.shareLogs.setOnClickListener { showMessage("Local account profile is selected.") }
+        binding.openDirectory.setOnClickListener { showMessage("Launcher settings will be added here.") }
         binding.staffButton.setOnClickListener { showMessage("Staff information is not configured yet.") }
-        binding.editProfile.setOnClickListener { showMessage("Profiles will be added with version management.") }
+        binding.editProfile.setOnClickListener { showMessage("Music player is not connected yet.") }
         binding.playButton.setOnClickListener {
             showMessage("Minecraft runtime is not integrated yet. PLAY is not available in this starter build.")
         }
