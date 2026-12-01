@@ -149,120 +149,103 @@ class MainActivity : Activity() {
 
     private fun showSettingsPanel() {
         val panel = panelContainer()
-        panel.addView(panelTitle("LAUNCHER SETTINGS"))
-        panel.addView(panelSubtitle("Tune VRX for your device"))
-
-        val ramValue = panelText("", 13, Color.WHITE, true)
-        val ramSeek = SeekBar(this).apply {
-            max = 3584
-            progress = (preferences.getInt("ram_mb", 1024) - 512).coerceIn(0, 3584)
-        }
-        fun updateRam() {
-            val mb = 512 + (ramSeek.progress / 256) * 256
-            ramValue.text = "MEMORY ALLOCATION     $mb MB"
-        }
-        updateRam()
-        ramSeek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) { updateRam() }
-            override fun onStartTrackingTouch(seekBar: SeekBar?) {}
-            override fun onStopTrackingTouch(seekBar: SeekBar?) {
-                preferences.edit().putInt("ram_mb", 512 + (ramSeek.progress / 256) * 256).apply()
-            }
-        })
-        panel.addView(panelCard().apply { addView(ramValue); addView(ramSeek) })
-
-        val resolutionTitle = panelText("", 13, Color.WHITE, true)
-        val resolutionSeek = SeekBar(this).apply {
-            max = 15
-            progress = ((preferences.getInt("resolution_percent", 75) - 25) / 5).coerceIn(0, 15)
-        }
-        fun updateResolution() {
-            resolutionTitle.text = "RESOLUTION SCALE     ${25 + resolutionSeek.progress * 5}%"
-        }
-        updateResolution()
-        resolutionSeek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) { updateResolution() }
-            override fun onStartTrackingTouch(seekBar: SeekBar?) {}
-            override fun onStopTrackingTouch(seekBar: SeekBar?) {
-                preferences.edit().putInt("resolution_percent", 25 + resolutionSeek.progress * 5).apply()
-            }
-        })
-        panel.addView(panelCard().apply {
-            addView(resolutionTitle)
-            addView(resolutionSeek)
-            addView(panelSubtitle("Lower scale can improve performance. It will affect in-game rendering after runtime integration."))
-        })
-
-        panel.addView(panelButton("VIDEO SETTINGS", "Resolution, performance, VSync and renderer").apply {
-            setOnClickListener { showVideoSettingsPanel() }
-        })
-        panel.addView(settingRow("RENDERER", preferences.getString("renderer", "Auto") ?: "Auto") {
-            chooseSetting("Renderer", arrayOf("Auto", "MobileGlues")) { value ->
-                preferences.edit().putString("renderer", value).apply()
-                showMessage("Renderer preference saved.")
-            }
-        })
-        panel.addView(settingRow("CONTROLS", preferences.getString("controls", "Touch controls") ?: "Touch controls") {
-            chooseSetting("Controls", arrayOf("Touch controls", "Keyboard and mouse", "Controller")) { value ->
-                preferences.edit().putString("controls", value).apply()
-                showMessage("Control preference saved.")
-            }
-        })
-        panel.addView(settingRow("JAVA RUNTIME", preferences.getString("java_runtime", "Auto detect") ?: "Auto detect") {
-            chooseSetting("Java runtime", arrayOf("Auto detect", "Java 8", "Java 17", "Java 21")) { value ->
-                preferences.edit().putString("java_runtime", value).apply()
-                showMessage("Runtime preference saved.")
-            }
-        })
-        panel.addView(settingRow("GAME DIRECTORY", "Choose folder") {
-            startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), REQUEST_GAME_DIRECTORY)
-        })
-        panel.addView(settingRow("APPEARANCE", preferences.getString("appearance", "Purple neon") ?: "Purple neon") {
-            chooseSetting("Appearance", arrayOf("Purple neon", "Dark purple", "Black")) { value ->
-                preferences.edit().putString("appearance", value).apply()
-                showMessage("Appearance saved. Full theme switching is not connected yet.")
-            }
-        })
+        panel.addView(panelTitle("SETTINGS"))
+        panel.addView(panelSubtitle("Choose a settings category"))
+        panel.addView(settingRow("VIDEO SETTINGS", "Resolution scaling, performance and rendering") { showVideoSettingsPanel() })
+        panel.addView(settingRow("CONTROL SETTINGS", "Touch layout, keyboard, mouse and controller") { showControlSettingsPanel() })
+        panel.addView(settingRow("GAME SETTINGS", "Game path, custom info, language and Java") { showGameSettingsPanel() })
+        panel.addView(settingRow("LAUNCHER SETTINGS", "Background, animation and interface") { showLauncherSettingsPanel() })
+        panel.addView(settingRow("EXPERIMENTAL SETTINGS", "Advanced options and external patches") { showExperimentalSettingsPanel() })
         showPanel("VRX • SETTINGS", panel)
+    }
+
+    private fun showControlSettingsPanel() {
+        val panel = panelContainer()
+        panel.addView(panelTitle("CONTROL SETTINGS"))
+        panel.addView(panelSubtitle("Touch and external input behaviour"))
+        addPreferenceToggle(panel, "Disable double tap to swap items", "disable_double_tap")
+        addPreferenceSlider(panel, "Long press trigger delay", "long_press_delay", 100, 1000, 300, " ms")
+        addPreferenceSlider(panel, "Control layout scaling", "control_scale", 50, 200, 100, "%")
+        panel.addView(settingRow("CONTROL LAYOUT", "Manage and edit touch layouts") { showMessage("Control layout editor will connect to the in-game controls system.") })
+        panel.addView(settingRow("CONTROLLER SETTINGS", "Remap buttons and joystick deadzone") { showMessage("Controller remapping will be enabled with controller input integration.") })
+        panel.addView(panelButton("BACK", "Settings categories").apply { setOnClickListener { showSettingsPanel() } })
+        showPanel("VRX • CONTROLS", panel)
+    }
+
+    private fun showGameSettingsPanel() {
+        val panel = panelContainer()
+        panel.addView(panelTitle("GAME SETTINGS"))
+        panel.addView(panelSubtitle("Minecraft profile and game behaviour"))
+        addPreferenceToggle(panel, "Version isolation", "version_isolation", true)
+        panel.addView(settingRow("CUSTOM INFO", preferences.getString("custom_game_info", "VRX Launcher") ?: "VRX Launcher") {
+            val edit = EditText(this).apply { setText(preferences.getString("custom_game_info", "VRX Launcher")); setTextColor(Color.WHITE) }
+            AlertDialog.Builder(this).setTitle("Custom game info").setView(edit)
+                .setPositiveButton("SAVE") { _, _ -> preferences.edit().putString("custom_game_info", edit.text.toString()).apply() }
+                .setNegativeButton("CANCEL", null).show()
+        })
+        panel.addView(settingRow("GAME LANGUAGE", preferences.getString("game_language", "System default") ?: "System default") {
+            chooseSetting("Game language", arrayOf("System default", "English", "Hindi")) { v -> preferences.edit().putString("game_language", v).apply(); showGameSettingsPanel() }
+        })
+        panel.addView(settingRow("JAVA RUNTIME", "Runtime environment manager") { showMessage("Java runtime manager will be connected to runtime downloads.") })
+        panel.addView(panelButton("BACK", "Settings categories").apply { setOnClickListener { showSettingsPanel() } })
+        showPanel("VRX • GAME", panel)
+    }
+
+    private fun showLauncherSettingsPanel() {
+        val panel = panelContainer()
+        panel.addView(panelTitle("LAUNCHER SETTINGS"))
+        panel.addView(panelSubtitle("Customize the launcher interface"))
+        addPreferenceToggle(panel, "Launcher background image", "launcher_background", true)
+        addPreferenceToggle(panel, "Enable animations", "launcher_animations", true)
+        addPreferenceToggle(panel, "Opaque panels", "opaque_panels")
+        panel.addView(settingRow("ANIMATION SPEED", preferences.getString("animation_speed", "Normal") ?: "Normal") {
+            chooseSetting("Animation speed", arrayOf("Slow", "Normal", "Fast")) { v -> preferences.edit().putString("animation_speed", v).apply(); showLauncherSettingsPanel() }
+        })
+        panel.addView(panelButton("BACK", "Settings categories").apply { setOnClickListener { showSettingsPanel() } })
+        showPanel("VRX • LAUNCHER", panel)
+    }
+
+    private fun showExperimentalSettingsPanel() {
+        val panel = panelContainer()
+        panel.addView(panelTitle("EXPERIMENTAL SETTINGS"))
+        panel.addView(panelSubtitle("Advanced options"))
+        addPreferenceToggle(panel, "External patches", "external_patches")
+        addPreferenceToggle(panel, "Enable shader output", "shader_output")
+        panel.addView(panelButton("BACK", "Settings categories").apply { setOnClickListener { showSettingsPanel() } })
+        showPanel("VRX • EXPERIMENTAL", panel)
+    }
+
+    private fun addPreferenceToggle(panel: LinearLayout, title: String, key: String, defaultValue: Boolean = false) {
+        val enabled = preferences.getBoolean(key, defaultValue)
+        panel.addView(settingRow(title, if (enabled) "ON" else "OFF") {
+            preferences.edit().putBoolean(key, !preferences.getBoolean(key, defaultValue)).apply()
+            showSettingsPanel()
+        })
+    }
+
+    private fun addPreferenceSlider(panel: LinearLayout, title: String, key: String, min: Int, max: Int, defaultValue: Int, suffix: String) {
+        val label = panelText("", 14, Color.WHITE, true)
+        val seek = SeekBar(this).apply { this.max = max - min; progress = (preferences.getInt(key, defaultValue) - min).coerceIn(0, this.max) }
+        fun update() { label.text = "$title     ${min + seek.progress}$suffix" }
+        update()
+        seek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(bar: SeekBar?, progress: Int, fromUser: Boolean) { update() }
+            override fun onStartTrackingTouch(bar: SeekBar?) {}
+            override fun onStopTrackingTouch(bar: SeekBar?) { preferences.edit().putInt(key, min + seek.progress).apply() }
+        })
+        panel.addView(panelCard().apply { addView(label); addView(seek) })
     }
 
     private fun showVideoSettingsPanel() {
         val panel = panelContainer()
         panel.addView(panelTitle("VIDEO SETTINGS"))
-        panel.addView(panelSubtitle("Balance image quality and performance"))
-        val resolution = panelText("", 14, Color.WHITE, true)
-        val scaler = SeekBar(this).apply {
-            max = 15
-            progress = ((preferences.getInt("resolution_percent", 75) - 25) / 5).coerceIn(0, 15)
-        }
-        fun updateScale() { resolution.text = "RESOLUTION SCALING     ${25 + scaler.progress * 5}%" }
-        updateScale()
-        scaler.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) { updateScale() }
-            override fun onStartTrackingTouch(seekBar: SeekBar?) {}
-            override fun onStopTrackingTouch(seekBar: SeekBar?) {
-                preferences.edit().putInt("resolution_percent", 25 + scaler.progress * 5).apply()
-            }
-        })
-        panel.addView(panelCard().apply { addView(resolution); addView(scaler) })
-        panel.addView(settingRow("PERFORMANCE MODE", if (preferences.getBoolean("performance_mode", false)) "Enabled" else "Disabled") {
-            val enabled = !preferences.getBoolean("performance_mode", false)
-            preferences.edit().putBoolean("performance_mode", enabled).apply()
-            showMessage("Performance mode preference: " + if (enabled) "ON" else "OFF")
-            showVideoSettingsPanel()
-        })
-        panel.addView(settingRow("V-SYNC", if (preferences.getBoolean("vsync", false)) "Enabled" else "Disabled") {
-            val enabled = !preferences.getBoolean("vsync", false)
-            preferences.edit().putBoolean("vsync", enabled).apply()
-            showMessage("V-Sync preference: " + if (enabled) "ON" else "OFF")
-            showVideoSettingsPanel()
-        })
-        panel.addView(settingRow("RENDERER", preferences.getString("renderer", "Auto") ?: "Auto") {
-            chooseSetting("Renderer", arrayOf("Auto", "MobileGlues")) { value ->
-                preferences.edit().putString("renderer", value).apply()
-                showVideoSettingsPanel()
-            }
-        })
+        panel.addView(panelSubtitle("Resolution and graphics performance"))
+        addPreferenceSlider(panel, "Resolution scaling", "resolution_percent", 25, 100, 100, "%")
+        addPreferenceToggle(panel, "Sustained performance mode", "sustained_performance")
+        addPreferenceToggle(panel, "Alternative surface rendering", "alternative_surface")
+        addPreferenceToggle(panel, "Allow V-Sync with Zink", "vsync_zink")
+        addPreferenceToggle(panel, "Use system Vulkan driver", "system_vulkan")
+        panel.addView(panelButton("BACK", "Settings categories").apply { setOnClickListener { showSettingsPanel() } })
         showPanel("VRX • VIDEO", panel)
     }
 
