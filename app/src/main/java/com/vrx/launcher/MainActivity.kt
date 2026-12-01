@@ -59,131 +59,223 @@ class MainActivity : Activity() {
 
     private fun showAccountPanel() {
         val current = preferences.getString("local_account_name", "PAINN09") ?: "PAINN09"
-        AlertDialog.Builder(this)
-            .setTitle("Account")
-            .setMessage("Choose how you want to sign in to VRX Launcher.")
-            .setItems(arrayOf("Offline account", "Microsoft account")) { _, which ->
-                if (which == 0) showOfflineAccountDialog(current)
-                else showMicrosoftAccountInfo()
-            }
-            .setNegativeButton("Cancel", null)
-            .show()
+        val currentType = preferences.getString("account_type", "Offline") ?: "Offline"
+        val panel = panelContainer()
+        panel.addView(panelTitle("ACCOUNT CENTER"))
+        panel.addView(panelSubtitle("Choose how you want to play"))
+        val profile = panelCard()
+        profile.addView(panelText("♛   $current", 20, Color.WHITE, true))
+        profile.addView(panelText("$currentType profile", 12, Color.rgb(204, 91, 255), false))
+        panel.addView(profile)
+        val offline = panelButton("OFFLINE ACCOUNT", "Play with a local player name")
+        offline.setOnClickListener { showOfflineAccountDialog(current) }
+        panel.addView(offline)
+        val microsoft = panelButton("MICROSOFT ACCOUNT", "Sign in with your Microsoft account")
+        microsoft.setOnClickListener { showMicrosoftAccountInfo() }
+        panel.addView(microsoft)
+        panel.addView(panelSubtitle("Offline profiles are stored on this device. Microsoft sign-in will be enabled after OAuth app registration."))
+        showPanel("VRX • ACCOUNTS", panel)
     }
 
     private fun showOfflineAccountDialog(currentName: String) {
+        val content = panelContainer()
+        content.addView(panelTitle("OFFLINE PROFILE"))
+        content.addView(panelSubtitle("Choose your Minecraft player name"))
         val nameInput = EditText(this).apply {
             setText(currentName)
-            hint = "Enter player name"
+            hint = "Player name"
             setSingleLine(true)
+            setTextColor(Color.WHITE)
+            setHintTextColor(Color.LTGRAY)
+            background = roundedBackground(Color.rgb(28, 15, 49), Color.rgb(177, 48, 255), 14)
+            setPadding(dp(16), dp(13), dp(16), dp(13))
         }
+        content.addView(nameInput, panelParams())
         AlertDialog.Builder(this)
-            .setTitle("Offline account")
-            .setMessage("Choose a local player name. No Microsoft sign-in is required.")
-            .setView(nameInput)
-            .setPositiveButton("Save") { _, _ ->
+            .setView(content)
+            .setPositiveButton("SAVE PROFILE") { _, _ ->
                 val name = nameInput.text.toString().trim()
-                if (name.isNotEmpty()) {
-                    preferences.edit()
-                        .putString("local_account_name", name)
-                        .putString("account_type", "Offline")
-                        .apply()
+                if (name.matches(Regex("[A-Za-z0-9_]{3,16}"))) {
+                    preferences.edit().putString("local_account_name", name)
+                        .putString("account_type", "Offline").apply()
                     refreshAccountLabel()
                     showMessage("Offline profile saved.")
-                } else showMessage("Please enter a player name.")
+                } else showMessage("Use 3–16 letters, numbers or underscores.")
             }
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton("CANCEL", null)
             .show()
     }
 
     private fun showMicrosoftAccountInfo() {
-        AlertDialog.Builder(this)
-            .setTitle("Microsoft account")
-            .setMessage("Microsoft sign-in is not connected yet. It requires a registered Microsoft/Xbox application and secure OAuth flow. Your offline profile will remain available.")
-            .setPositiveButton("OK", null)
-            .show()
+        val content = panelContainer()
+        content.addView(panelTitle("MICROSOFT SIGN IN"))
+        content.addView(panelSubtitle("Connect your Microsoft account to use your owned Minecraft Java profile."))
+        val info = panelCard()
+        info.addView(panelText("Microsoft account", 17, Color.WHITE, true))
+        info.addView(panelText("Secure Xbox and Minecraft authentication will use Microsoft's official OAuth flow. VRX will never ask for or store your Microsoft password.", 13, Color.LTGRAY, false))
+        content.addView(info)
+        AlertDialog.Builder(this).setView(content).setPositiveButton("OK", null).show()
     }
 
     private fun refreshAccountLabel() {
         val name = preferences.getString("local_account_name", "PAINN09") ?: "PAINN09"
         val type = preferences.getString("account_type", "Local account") ?: "Local account"
-        binding.shareLogs.text = "▣  $name\n$type"
+        binding.shareLogs.text = "▣  $name\\n$type"
     }
 
     private fun showSettingsPanel() {
-        val entries = arrayOf(
-            "Memory allocation  •  ${preferences.getInt("ram_mb", 1024)} MB",
-            "Renderer  •  ${preferences.getString("renderer", "Auto")}",
-            "Resolution  •  ${preferences.getString("resolution", "Auto")}",
-            "Game directory",
-            "Controls",
-            "Java runtime",
-            "Language",
-            "Appearance",
-            "Reset launcher preferences",
-            "About VRX Launcher"
-        )
-        AlertDialog.Builder(this)
-            .setTitle("VRX Settings")
-            .setItems(entries) { _, which ->
-                when (which) {
-                    0 -> chooseSetting("Memory allocation", arrayOf("512 MB", "768 MB", "1024 MB", "1536 MB", "2048 MB")) { value ->
-                        preferences.edit().putInt("ram_mb", value.removeSuffix(" MB").toInt()).apply()
-                        showMessage("Memory preference saved.")
-                    }
-                    1 -> chooseSetting("Renderer", arrayOf("Auto", "MobileGlues")) { value ->
-                        preferences.edit().putString("renderer", value).apply()
-                        showMessage("Renderer preference saved.")
-                    }
-                    2 -> chooseSetting("Resolution", arrayOf("Auto", "854 × 480", "960 × 540", "1280 × 720")) { value ->
-                        preferences.edit().putString("resolution", value).apply()
-                        showMessage("Resolution preference saved.")
-                    }
-                    3 -> startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), REQUEST_GAME_DIRECTORY)
-                    4 -> chooseSetting("Controls", arrayOf("Touch controls", "Keyboard and mouse", "Controller")) { value ->
-                        preferences.edit().putString("controls", value).apply()
-                        showMessage("Control preference saved.")
-                    }
-                    5 -> chooseSetting("Java runtime", arrayOf("Auto detect", "Java 8", "Java 17", "Java 21")) { value ->
-                        preferences.edit().putString("java_runtime", value).apply()
-                        showMessage("Runtime preference saved. Runtime downloads are not connected yet.")
-                    }
-                    6 -> chooseSetting("Language", arrayOf("System default", "English", "Hindi")) { value ->
-                        preferences.edit().putString("language", value).apply()
-                        showMessage("Language preference saved. Full translations are not added yet.")
-                    }
-                    7 -> chooseSetting("Appearance", arrayOf("Purple neon", "Dark purple", "Black")) { value ->
-                        preferences.edit().putString("appearance", value).apply()
-                        showMessage("Appearance preference saved. Theme switching will be applied in a later UI pass.")
-                    }
-                    8 -> AlertDialog.Builder(this)
-                        .setTitle("Reset settings?")
-                        .setMessage("This resets launcher preferences but does not delete downloaded files.")
-                        .setPositiveButton("Reset") { _, _ ->
-                            preferences.edit().clear().apply()
-                            refreshSelectedVersion()
-                            refreshAccountLabel()
-                            showMessage("Launcher preferences reset.")
-                        }
-                        .setNegativeButton("Cancel", null)
-                        .show()
-                    9 -> AlertDialog.Builder(this)
-                        .setTitle("VRX Launcher")
-                        .setMessage("VRX Launcher 2\nA Minecraft Java launcher project for Android.")
-                        .setPositiveButton("Close", null)
-                        .show()
-                }
+        val panel = panelContainer()
+        panel.addView(panelTitle("LAUNCHER SETTINGS"))
+        panel.addView(panelSubtitle("Tune VRX for your device"))
+
+        val ramValue = panelText("", 13, Color.WHITE, true)
+        val ramSeek = SeekBar(this).apply {
+            max = 3584
+            progress = (preferences.getInt("ram_mb", 1024) - 512).coerceIn(0, 3584)
+        }
+        fun updateRam() {
+            val mb = 512 + (ramSeek.progress / 256) * 256
+            ramValue.text = "MEMORY ALLOCATION     $mb MB"
+        }
+        updateRam()
+        ramSeek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) { updateRam() }
+            override fun onStartTrackingTouch(seekBar: SeekBar?) {}
+            override fun onStopTrackingTouch(seekBar: SeekBar?) {
+                preferences.edit().putInt("ram_mb", 512 + (ramSeek.progress / 256) * 256).apply()
             }
-            .setNegativeButton("Close", null)
-            .show()
+        })
+        panel.addView(panelCard().apply { addView(ramValue); addView(ramSeek) })
+
+        val resolutionTitle = panelText("", 13, Color.WHITE, true)
+        val resolutionSeek = SeekBar(this).apply {
+            max = 15
+            progress = ((preferences.getInt("resolution_percent", 75) - 25) / 5).coerceIn(0, 15)
+        }
+        fun updateResolution() {
+            resolutionTitle.text = "RESOLUTION SCALE     ${25 + resolutionSeek.progress * 5}%"
+        }
+        updateResolution()
+        resolutionSeek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) { updateResolution() }
+            override fun onStartTrackingTouch(seekBar: SeekBar?) {}
+            override fun onStopTrackingTouch(seekBar: SeekBar?) {
+                preferences.edit().putInt("resolution_percent", 25 + resolutionSeek.progress * 5).apply()
+            }
+        })
+        panel.addView(panelCard().apply {
+            addView(resolutionTitle)
+            addView(resolutionSeek)
+            addView(panelSubtitle("Lower scale can improve performance. It will affect in-game rendering after runtime integration."))
+        })
+
+        panel.addView(settingRow("RENDERER", preferences.getString("renderer", "Auto") ?: "Auto") {
+            chooseSetting("Renderer", arrayOf("Auto", "MobileGlues")) { value ->
+                preferences.edit().putString("renderer", value).apply()
+                showMessage("Renderer preference saved.")
+            }
+        })
+        panel.addView(settingRow("CONTROLS", preferences.getString("controls", "Touch controls") ?: "Touch controls") {
+            chooseSetting("Controls", arrayOf("Touch controls", "Keyboard and mouse", "Controller")) { value ->
+                preferences.edit().putString("controls", value).apply()
+                showMessage("Control preference saved.")
+            }
+        })
+        panel.addView(settingRow("JAVA RUNTIME", preferences.getString("java_runtime", "Auto detect") ?: "Auto detect") {
+            chooseSetting("Java runtime", arrayOf("Auto detect", "Java 8", "Java 17", "Java 21")) { value ->
+                preferences.edit().putString("java_runtime", value).apply()
+                showMessage("Runtime preference saved.")
+            }
+        })
+        panel.addView(settingRow("GAME DIRECTORY", "Choose folder") {
+            startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), REQUEST_GAME_DIRECTORY)
+        })
+        panel.addView(settingRow("APPEARANCE", preferences.getString("appearance", "Purple neon") ?: "Purple neon") {
+            chooseSetting("Appearance", arrayOf("Purple neon", "Dark purple", "Black")) { value ->
+                preferences.edit().putString("appearance", value).apply()
+                showMessage("Appearance saved. Full theme switching is not connected yet.")
+            }
+        })
+        showPanel("VRX • SETTINGS", panel)
     }
 
-    private fun chooseSetting(title: String, options: Array<String>, onChosen: (String) -> Unit) {
-        AlertDialog.Builder(this)
-            .setTitle(title)
-            .setItems(options) { _, index -> onChosen(options[index]) }
-            .setNegativeButton("Cancel", null)
-            .show()
+    private fun panelContainer(): LinearLayout = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(dp(20), dp(16), dp(20), dp(12))
+        background = roundedBackground(Color.rgb(13, 7, 28), Color.rgb(174, 43, 255), 24)
     }
+
+    private fun panelCard(): LinearLayout = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(dp(14), dp(12), dp(14), dp(12))
+        background = roundedBackground(Color.rgb(29, 15, 51), Color.rgb(103, 35, 157), 16)
+        layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) }
+    }
+
+    private fun panelTitle(value: String): TextView = panelText(value, 20, Color.WHITE, true).apply {
+        letterSpacing = 0.08f
+        setPadding(0, 0, 0, dp(4))
+    }
+
+    private fun panelSubtitle(value: String): TextView = panelText(value, 12, Color.rgb(206, 185, 225), false)
+
+    private fun panelText(value: String, size: Int, color: Int, bold: Boolean): TextView =
+        TextView(this).apply {
+            text = value
+            textSize = size.toFloat()
+            setTextColor(color)
+            if (bold) setTypeface(typeface, Typeface.BOLD)
+            setPadding(0, dp(3), 0, dp(3))
+        }
+
+    private fun panelButton(title: String, subtitle: String): LinearLayout =
+        LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(15), dp(10), dp(15), dp(10))
+            background = roundedBackground(Color.rgb(35, 15, 62), Color.rgb(178, 42, 255), 16)
+            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) }
+            addView(panelText(title, 15, Color.WHITE, true))
+            addView(panelText(subtitle, 11, Color.rgb(215, 180, 245), false))
+            setOnTouchListener { view, event ->
+                if (event.action == android.view.MotionEvent.ACTION_DOWN)
+                    view.animate().scaleX(0.98f).scaleY(0.98f).setDuration(90).start()
+                if (event.action == android.view.MotionEvent.ACTION_UP || event.action == android.view.MotionEvent.ACTION_CANCEL)
+                    view.animate().scaleX(1f).scaleY(1f).setDuration(130).start()
+                false
+            }
+        }
+
+    private fun settingRow(title: String, value: String, action: () -> Unit): View =
+        panelButton(title, value).apply { setOnClickListener { action() } }
+
+    private fun panelParams() = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) }
+
+    private fun roundedBackground(fill: Int, stroke: Int, radius: Int): GradientDrawable =
+        GradientDrawable().apply {
+            setColor(fill)
+            cornerRadius = dp(radius).toFloat()
+            setStroke(dp(1), stroke)
+        }
+
+    private fun showPanel(title: String, content: View) {
+        val scroll = android.widget.ScrollView(this).apply {
+            isFillViewport = true
+            addView(content)
+        }
+        val dialog = AlertDialog.Builder(this).setTitle(title).setView(scroll)
+            .setNegativeButton("CLOSE", null).create()
+        dialog.setOnShowListener {
+            content.alpha = 0f
+            content.scaleX = 0.96f
+            content.scaleY = 0.96f
+            content.animate().alpha(1f).scaleX(1f).scaleY(1f)
+                .setDuration(240).setInterpolator(DecelerateInterpolator()).start()
+        }
+        dialog.show()
+    }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
     private fun openVersionManager() {
         val progress = ProgressDialog(this).apply {
