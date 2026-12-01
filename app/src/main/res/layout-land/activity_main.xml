@@ -137,7 +137,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="📢  VRX Launcher 2.3.0 is now available"
+                    android:text="📢  Welcome to VRX Launcher 2"
                     android:textColor="#FFFFFF"
                     android:textSize="16sp"
                     android:textStyle="bold"
@@ -146,7 +146,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="8 / 11 / 2026"
+                    android:text="ANDROID EDITION"
                     android:textColor="#C52CFF"
                     android:textSize="12sp"
                     android:textStyle="bold" />
@@ -156,7 +156,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="This update adds PresenceX integration and improves compatibility with mods, microphones and Minecraft 26.3."
+                android:text="Your Minecraft Java launcher dashboard. Choose a version and configure your controls, memory and renderer."
                 android:textColor="#F5F0FF"
                 android:textSize="12sp" />
 
@@ -170,7 +170,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="7dp"
-                android:text="★  What's new:"
+                android:text="★  Launcher features:"
                 android:textColor="#C52CFF"
                 android:textSize="15sp"
                 android:textStyle="bold" />
@@ -179,7 +179,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="◆  PresenceX integration for Discord activity.&#10;◆  Sharing world names and server addresses is optional.&#10;◆  Keyboard, mouse and controller settings."
+                android:text="◆  Offline player profile support.&#10;◆  Minecraft version manager.&#10;◆  Memory, renderer and control preferences."
                 android:textColor="#F5F0FF"
                 android:textSize="11sp"
                 android:lineSpacingExtra="2dp" />
