@@ -2,6 +2,7 @@ package com.vrx.launcher
 
 import android.app.Activity
 import android.os.Bundle
+import android.widget.ArrayAdapter
 import android.widget.Toast
 import com.vrx.launcher.databinding.ActivityMainBinding
 
@@ -13,17 +14,26 @@ class MainActivity : Activity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        binding.versionSpinner.adapter = ArrayAdapter(
+            this,
+            android.R.layout.simple_spinner_dropdown_item,
+            listOf("No version installed")
+        )
+
+        binding.newsButton.setOnClickListener { showMessage("VRX News") }
+        binding.discordButton.setOnClickListener { showMessage("VRX Discord") }
+        binding.customControls.setOnClickListener { showMessage("Custom Controls") }
+        binding.installJar.setOnClickListener { showMessage("Install JAR") }
+        binding.shareLogs.setOnClickListener { showMessage("Share Logs") }
+        binding.openDirectory.setOnClickListener { showMessage("Open Game Directory") }
+        binding.staffButton.setOnClickListener { showMessage("VRX Staff") }
+        binding.editProfile.setOnClickListener { showMessage("Edit Profile") }
         binding.playButton.setOnClickListener {
-            Toast.makeText(this, "VRX Launcher: game engine integration is the next milestone.", Toast.LENGTH_LONG).show()
+            showMessage("Minecraft launch engine will be integrated in a later milestone.")
         }
-        binding.openDirectory.setOnClickListener {
-            Toast.makeText(this, "Game directory access will be added with storage setup.", Toast.LENGTH_SHORT).show()
-        }
-        binding.staffButton.setOnClickListener {
-            Toast.makeText(this, "VRX Launcher Staff", Toast.LENGTH_SHORT).show()
-        }
-        binding.settingsButton.setOnClickListener {
-            Toast.makeText(this, "Settings screen is coming in the next milestone.", Toast.LENGTH_SHORT).show()
-        }
+    }
+
+    private fun showMessage(message: String) {
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
     }
 }
