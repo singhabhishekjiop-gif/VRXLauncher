@@ -87,6 +87,8 @@
             android:text="▣  PAINN09&#10;Local account"
             android:textColor="#FFFFFF"
             android:textSize="13sp"
+            android:drawableLeft="@drawable/vrx_avatar"
+            android:drawablePadding="5dp"
             android:textStyle="bold"
             android:minWidth="0dp"
             android:minHeight="0dp"
