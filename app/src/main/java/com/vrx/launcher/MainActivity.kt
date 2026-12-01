@@ -415,4 +415,12 @@ class MainActivity : Activity() {
     private fun showMessage(message: String) {
         Toast.makeText(this, message, Toast.LENGTH_LONG).show()
     }
+    private fun chooseSetting(title: String, options: Array<String>, onSelected: (String) -> Unit) {
+        AlertDialog.Builder(this)
+            .setTitle(title)
+            .setItems(options) { _, which -> onSelected(options[which]) }
+            .setNegativeButton("CANCEL", null)
+            .show()
+    }
+
 }
