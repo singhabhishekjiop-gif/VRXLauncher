@@ -12,10 +12,7 @@ permissions:
 jobs:
   build-runtime-engine:
     name: Build Android Minecraft runtime
-    runs-on: ubuntu-latest
-    env:
-      ANDROID_HOME: /usr/local/lib/android/sdk
-      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+    runs-on: ubuntu-22.04
     steps:
       - name: Checkout VRX integration branch
         uses: actions/checkout@v4
@@ -31,26 +28,41 @@ jobs:
           submodules: recursive
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v3
         with:
           distribution: temurin
           java-version: "21"
 
-      - name: Install Android build components
-        run: |
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37" "build-tools;37.0.0" "ndk;27.3.13750724"
+      - name: Download multi-architecture Java 8 runtime
+        uses: dawidd6/action-download-artifact@v9
+        with:
+          workflow: build.yml
+          path: engine/Amethyst-Android/app_pojavlauncher/src/main/assets/components/jre
+          workflow_conclusion: completed
+          repo: AngelAuraMC/angelauramc-openjdk-build
+          branch: buildjre8
+          name: jre8-pojav
 
-      - name: Build Amethyst runtime baseline
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          validate-wrappers: false
+          gradle-version: "9.6.1"
+
+      - name: Generate language resources
         working-directory: engine/Amethyst-Android
         run: |
-          chmod +x gradlew
-          ./gradlew --no-daemon :app_pojavlauncher:assembleDebug
+          chmod +x scripts/languagelist_updater.sh
+          bash scripts/languagelist_updater.sh
+
+      - name: Build Android Minecraft runtime
+        working-directory: engine/Amethyst-Android
+        run: gradle --no-daemon :app_pojavlauncher:assembleDebug
 
       - name: Upload runtime baseline APK
         uses: actions/upload-artifact@v4
         with:
           name: VRX-runtime-engine-baseline
-          path: engine/Amethyst-Android/app_pojavlauncher/build/outputs/apk/debug/*.apk
+          path: engine/Amethyst-Android/app_pojavlauncher/build/outputs/apk/debug/app_pojavlauncher-debug.apk
           if-no-files-found: error
           retention-days: 14
