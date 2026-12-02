@@ -45,7 +45,6 @@ class ModrinthManager(private val context: Context) {
             deleteRecursively()
             mkdirs()
         }
-        val temp = File(context.cacheDir, "mrpack-${System.currentTimeMillis()}").apply { mkdirs() }
         try {
             ZipFile(archive).use { zip ->
                 val indexEntry = zip.getEntry("modrinth.index.json")
@@ -54,10 +53,8 @@ class ModrinthManager(private val context: Context) {
                 val manifest = JSONObject(index)
                 require(manifest.optInt("formatVersion") == 1) { "Unsupported Modrinth modpack format." }
                 val title = manifest.optString("name", fallbackTitle)
-                val gameVersion = manifest.optString("dependencies").let {
-                    JSONObject(it).optString("minecraft", "")
-                }
                 val dependencies = manifest.getJSONObject("dependencies")
+                val gameVersion = dependencies.optString("minecraft", "")
                 val loaders = mutableListOf<String>()
                 listOf("fabric-loader", "forge", "neoforge", "quilt-loader").forEach { key ->
                     if (dependencies.has(key)) loaders.add(key.substringBefore('-').replaceFirstChar { it.uppercase() })
@@ -108,7 +105,6 @@ class ModrinthManager(private val context: Context) {
             destination.deleteRecursively()
             throw e
         } finally {
-            temp.deleteRecursively()
             archive.delete()
         }
     }
