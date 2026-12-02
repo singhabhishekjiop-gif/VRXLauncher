@@ -220,6 +220,32 @@ class MainActivity : Activity() {
         root.addView(editor, LinearLayout.LayoutParams(-1, 0, 1f).apply {
             topMargin = dp(8); bottomMargin = dp(8)
         })
+        val editTools = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+        }
+        fun editorTool(label: String, action: () -> Unit) {
+            val button = panelButton(label, "")
+            button.gravity = Gravity.CENTER
+            editTools.addView(button, LinearLayout.LayoutParams(0, dp(44), 1f).apply {
+                marginEnd = dp(4)
+            })
+            button.setOnClickListener { action() }
+        }
+        editorTool("− SIZE") {
+            if (!editor.resizeSelected(.85f)) showMessage("Tap a control first, then resize it.")
+        }
+        editorTool("+ SIZE") {
+            if (!editor.resizeSelected(1.15f)) showMessage("Tap a control first, then resize it.")
+        }
+        editorTool("DELETE") {
+            if (!editor.deleteSelected()) showMessage("Tap a control first, then delete it.")
+        }
+        editorTool("ADD +") {
+            val keys = arrayOf("W", "A", "S", "D", "JUMP", "SNEAK", "ATTACK", "USE", "E", "F", "F3", "F5", "TAB", "CHAT", "ESC", "CTRL", "ALT", "PRI", "SEC", "KEYBOARD")
+            chooseSetting("Add control button", keys) { editor.addControl(it) }
+        }
+        root.addView(editTools)
         val actions = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
@@ -241,8 +267,8 @@ class MainActivity : Activity() {
                 showControlSettingsPanel()
             }
         }
-        actions.addView(reset, LinearLayout.LayoutParams(0, dp(54), 1f).apply { marginEnd = dp(6) })
-        actions.addView(save, LinearLayout.LayoutParams(0, dp(54), 1f).apply { marginStart = dp(6) })
+        actions.addView(reset, LinearLayout.LayoutParams(0, dp(50), 1f).apply { marginEnd = dp(6) })
+        actions.addView(save, LinearLayout.LayoutParams(0, dp(50), 1f).apply { marginStart = dp(6) })
         root.addView(actions)
         dialog.setContentView(root)
         dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
