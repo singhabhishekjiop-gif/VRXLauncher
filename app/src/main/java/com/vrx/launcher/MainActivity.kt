@@ -72,12 +72,13 @@ class MainActivity : Activity() {
                 .show()
         }
         binding.discordButton.setOnClickListener { openLink("https://discord.gg/zFnTvZEu8e") }
-        binding.installJar.setOnClickListener { showVersionHub() }
+        binding.installJar.visibility = View.GONE
+        binding.downloadButton.setOnClickListener { showVersionHub() }
         binding.shareLogs.setOnClickListener { showAccountPanel() }
         binding.openDirectory.setOnClickListener { showSettingsPanel() }
         binding.staffButton.setOnClickListener { showMessage("VRX community and staff links are coming soon.") }
         binding.editProfile.setOnClickListener { showMusicPanel() }
-        binding.playButton.setOnClickListener { showVersionHub() }
+        binding.playButton.setOnClickListener { onPlayPressed() }
     }
 
     private fun showAccountPanel() {
@@ -454,9 +455,36 @@ class MainActivity : Activity() {
         dialog.window?.setLayout(-1, -1)
     }
 
+    private fun onPlayPressed() {
+        val version = preferences.getString("selected_version", null)
+        if (version.isNullOrBlank()) {
+            showMessage("No game version selected. Choose Download to install Minecraft first.")
+            showVersionHub()
+            return
+        }
+        val versionFolder = File(filesDir, "versions/$version")
+        val clientJar = File(versionFolder, "$version.jar")
+        val runtimeName = preferences.getString("selected_java_runtime", "Automatic") ?: "Automatic"
+        val installedRuntime = runtimeManager.installedRuntimes().isNotEmpty()
+        if (!versionFolder.exists() || !clientJar.exists()) {
+            AlertDialog.Builder(this)
+                .setTitle("Minecraft is not installed")
+                .setMessage("Your selected profile is $version. The game client files are not installed yet. Open Download Center to prepare the version. The full Android game launch engine is still being integrated.")
+                .setPositiveButton("OPEN DOWNLOAD") { _, _ -> showVersionHub() }
+                .setNegativeButton("CANCEL", null)
+                .show()
+            return
+        }
+        AlertDialog.Builder(this)
+            .setTitle("Launch engine not ready")
+            .setMessage("Minecraft files are present, but VRX's Android game process, native libraries and renderer bridge are not connected yet. Runtime: $runtimeName. The Play action will become a real game launch once that engine is integrated.")
+            .setPositiveButton("OK", null)
+            .show()
+    }
+
     private fun showVersionHub() {
         val panel = panelContainer()
-        panel.addView(panelTitle("PLAY • VERSION CENTER"))
+        panel.addView(panelTitle("DOWNLOAD CENTER"))
         panel.addView(panelSubtitle("Choose a Minecraft version or mod loader"))
         val current = preferences.getString("selected_version", "No version selected") ?: "No version selected"
         val loader = preferences.getString("selected_loader", "Vanilla") ?: "Vanilla"
@@ -486,7 +514,7 @@ class MainActivity : Activity() {
             preferences.edit().putBoolean("version_isolation", enabled).apply()
             showVersionHub()
         })
-        showPanel("VRX • PLAY", panel)
+        showPanel("VRX • DOWNLOAD", panel)
     }
 
     private fun panelButton(title: String, subtitle: String, action: () -> Unit): LinearLayout =
