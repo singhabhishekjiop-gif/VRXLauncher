@@ -458,27 +458,72 @@ class MainActivity : Activity() {
     private fun onPlayPressed() {
         val version = preferences.getString("selected_version", null)
         if (version.isNullOrBlank()) {
-            showMessage("No game version selected. Choose Download to install Minecraft first.")
             showVersionHub()
+            showMessage("Choose a Minecraft version or modpack first.")
             return
         }
         val versionFolder = File(filesDir, "versions/$version")
         val clientJar = File(versionFolder, "$version.jar")
-        val runtimeName = preferences.getString("selected_java_runtime", "Automatic") ?: "Automatic"
-        if (!versionFolder.exists() || !clientJar.exists()) {
-            AlertDialog.Builder(this)
-                .setTitle("Minecraft is not installed")
-                .setMessage("Your selected profile is $version. The game client files are not installed yet. Open Download Center to prepare the version. The full Android game launch engine is still being integrated.")
-                .setPositiveButton("OPEN DOWNLOAD") { _, _ -> showVersionHub() }
-                .setNegativeButton("CANCEL", null)
-                .show()
+        if (!clientJar.exists() || clientJar.length() == 0L) {
+            installMinecraftFilesFromPlay(version)
             return
         }
+        val runtimeName = preferences.getString("selected_java_runtime", "Automatic") ?: "Automatic"
         AlertDialog.Builder(this)
-            .setTitle("Launch engine not ready")
-            .setMessage("Minecraft files are present, but VRX's Android game process, native libraries and renderer bridge are not connected yet. Runtime: $runtimeName. The Play action will become a real game launch once that engine is integrated.")
+            .setTitle("Minecraft files are installed")
+            .setMessage("Minecraft $version client, libraries and assets are ready. VRX still needs its Android game process, native runtime bridge and renderer connection before the game can open. Selected runtime: $runtimeName.")
             .setPositiveButton("OK", null)
+            .setNeutralButton("DOWNLOAD CENTER") { _, _ -> showVersionHub() }
             .show()
+    }
+
+    private fun installMinecraftFilesFromPlay(version: String) {
+        val progress = ProgressDialog(this).apply {
+            setTitle("VRX • Minecraft Installer")
+            setMessage("Preparing Minecraft $version…")
+            setProgressStyle(ProgressDialog.STYLE_HORIZONTAL)
+            max = 100
+            progress = 0
+            setCancelable(false)
+            show()
+        }
+        Thread {
+            try {
+                val result = MinecraftInstaller(filesDir).install(version, null) { value, message ->
+                    runOnUiThread {
+                        if (!isFinishing) {
+                            progress.progress = value.coerceIn(0, 100)
+                            progress.setMessage(message)
+                        }
+                    }
+                }
+                preferences.edit().putString("selected_version", version).apply()
+                runOnUiThread {
+                    if (!isFinishing) {
+                        progress.dismiss()
+                        refreshSelectedVersion()
+                        AlertDialog.Builder(this)
+                            .setTitle("Minecraft installed")
+                            .setMessage("Minecraft $version client, ${result.filesDownloaded} libraries/assets files are downloaded and verified. The Android launch engine and renderer bridge are still being integrated, so the game cannot open yet.")
+                            .setPositiveButton("OK", null)
+                            .setNeutralButton("DOWNLOAD CENTER") { _, _ -> showVersionHub() }
+                            .show()
+                    }
+                }
+            } catch (error: Exception) {
+                runOnUiThread {
+                    if (!isFinishing) {
+                        progress.dismiss()
+                        AlertDialog.Builder(this)
+                            .setTitle("Installation failed")
+                            .setMessage(error.message ?: "Could not install Minecraft $version. Check your connection and retry.")
+                            .setPositiveButton("RETRY") { _, _ -> installMinecraftFilesFromPlay(version) }
+                            .setNegativeButton("CANCEL", null)
+                            .show()
+                    }
+                }
+            }
+        }.start()
     }
 
     private fun showVersionHub() {
