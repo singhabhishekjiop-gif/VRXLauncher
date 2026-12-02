@@ -10,7 +10,7 @@ The upstream project documents support for Minecraft Java versions, Fabric and F
 
 - [x] Select and inspect the upstream Android engine and its build requirements.
 - [x] Add a separate CI workflow to compile the upstream runtime baseline.
-- [ ] Verify the upstream runtime build in GitHub Actions.
+- [x] Verify the upstream runtime build in GitHub Actions (debug APK artifact uploaded by run 46860750439).
 - [ ] Integrate VRX branding, app identity, dashboard and navigation with the engine.
 - [ ] Connect VRX version selection and Play action to the engine's actual profile/launch APIs.
 - [ ] Connect VRX Default Controls and Custom Controls UI to the engine's in-game input system.
