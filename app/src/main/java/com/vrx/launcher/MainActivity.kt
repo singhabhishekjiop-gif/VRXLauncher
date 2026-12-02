@@ -50,7 +50,7 @@ class MainActivity : Activity() {
         setContentView(binding.root)
         binding.root.alpha = 0f
         binding.root.animate().alpha(1f).setDuration(420).setInterpolator(DecelerateInterpolator()).start()
-        listOf(binding.newsButton, binding.discordButton, binding.staffButton, binding.shareLogs, binding.openDirectory, binding.installJar, binding.editProfile, binding.playButton).forEach { button ->
+        listOf(binding.downloadButton, binding.newsButton, binding.discordButton, binding.staffButton, binding.shareLogs, binding.openDirectory, binding.installJar, binding.editProfile, binding.playButton).forEach { button ->
             button.setOnTouchListener { view, event ->
                 if (event.action == android.view.MotionEvent.ACTION_DOWN) view.animate().scaleX(0.97f).scaleY(0.97f).setDuration(80).start()
                 if (event.action == android.view.MotionEvent.ACTION_UP || event.action == android.view.MotionEvent.ACTION_CANCEL) view.animate().scaleX(1f).scaleY(1f).setDuration(140).start()
@@ -465,7 +465,6 @@ class MainActivity : Activity() {
         val versionFolder = File(filesDir, "versions/$version")
         val clientJar = File(versionFolder, "$version.jar")
         val runtimeName = preferences.getString("selected_java_runtime", "Automatic") ?: "Automatic"
-        val installedRuntime = runtimeManager.installedRuntimes().isNotEmpty()
         if (!versionFolder.exists() || !clientJar.exists()) {
             AlertDialog.Builder(this)
                 .setTitle("Minecraft is not installed")
