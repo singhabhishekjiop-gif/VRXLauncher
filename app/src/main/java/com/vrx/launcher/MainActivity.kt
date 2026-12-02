@@ -14,6 +14,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.animation.DecelerateInterpolator
 import android.widget.LinearLayout
+import android.widget.ImageView
 import android.widget.SeekBar
 import android.widget.TextView
 import android.content.Intent
@@ -41,6 +42,7 @@ class MainActivity : Activity() {
     private var selectedMusicName: String = "No track selected"
     private val preferences by lazy { getSharedPreferences("vrx_settings", MODE_PRIVATE) }
     private val runtimeManager by lazy { RuntimeManager(this) }
+    private val modrinthManager by lazy { ModrinthManager(this) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -355,18 +357,44 @@ class MainActivity : Activity() {
 
     private fun panelButton(title: String, subtitle: String): LinearLayout =
         LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
+            orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(12), dp(7), dp(12), dp(7))
             background = roundedBackground(Color.rgb(35, 15, 62), Color.rgb(178, 42, 255), 16)
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(7) }
-            addView(panelText(title, 13, Color.WHITE, true))
-            addView(panelText(subtitle, 10, Color.rgb(215, 180, 245), false))
+            val isModrinth = title.contains("MODRINTH", true) || title.contains("IMPORT MODPACK", true)
+            if (isModrinth) {
+                addView(ImageView(this@MainActivity).apply { setImageResource(R.drawable.ic_modrinth); contentDescription = "Modrinth" },
+                    LinearLayout.LayoutParams(dp(27), dp(27)).apply { marginEnd = dp(11) })
+            } else {
+                val glyph = when {
+                    title.contains("FABRIC", true) -> "◆"
+                    title.contains("FORGE", true) -> "⚒"
+                    title.contains("NEOFORGE", true) -> "⬡"
+                    title.contains("QUILT", true) -> "▦"
+                    title.contains("OPTIFINE", true) -> "◈"
+                    title.contains("JAVA", true) || title.contains("RUNTIME", true) -> "☕"
+                    title.contains("VERSION", true) || title.contains("VANILLA", true) -> "⬢"
+                    title.contains("ACCOUNT", true) || title.contains("PROFILE", true) -> "♟"
+                    title.contains("SETTING", true) || title.contains("CONTROL", true) -> "⚙"
+                    title.contains("MUSIC", true) || title.contains("AUDIO", true) -> "♫"
+                    title.contains("BACK", true) -> "‹"
+                    title.contains("PLAY", true) -> "▶"
+                    else -> "✦"
+                }
+                addView(panelText(glyph, 21, Color.rgb(205, 93, 255), true).apply { gravity = Gravity.CENTER },
+                    LinearLayout.LayoutParams(dp(27), dp(30)).apply { marginEnd = dp(11) })
+            }
+            val labels = LinearLayout(this@MainActivity).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_VERTICAL
+                addView(panelText(title, 13, Color.WHITE, true))
+                addView(panelText(subtitle, 10, Color.rgb(215, 180, 245), false))
+            }
+            addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
             setOnTouchListener { view, event ->
-                if (event.action == android.view.MotionEvent.ACTION_DOWN)
-                    view.animate().scaleX(0.98f).scaleY(0.98f).setDuration(90).start()
-                if (event.action == android.view.MotionEvent.ACTION_UP || event.action == android.view.MotionEvent.ACTION_CANCEL)
-                    view.animate().scaleX(1f).scaleY(1f).setDuration(130).start()
+                if (event.action == android.view.MotionEvent.ACTION_DOWN) view.animate().scaleX(0.98f).scaleY(0.98f).setDuration(90).start()
+                if (event.action == android.view.MotionEvent.ACTION_UP || event.action == android.view.MotionEvent.ACTION_CANCEL) view.animate().scaleX(1f).scaleY(1f).setDuration(130).start()
                 false
             }
         }
@@ -444,11 +472,12 @@ class MainActivity : Activity() {
         }
         panel.addView(panelButton("JAVA RUNTIME MANAGER", "Install Java 8, 17, 21 or 25") { showJavaRuntimePanel() })
         panel.addView(panelSubtitle("MODPACKS"))
-        panel.addView(panelButton("IMPORT MODPACK", "Import a .mrpack or .zip archive") {
+        panel.addView(panelButton("MODRINTH MODPACKS", "Browse and install modpacks from Modrinth") { showModrinthPanel() })
+        panel.addView(panelButton("IMPORT MODPACK", "Install a Modrinth .mrpack file from your device") {
             val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
                 addCategory(Intent.CATEGORY_OPENABLE)
-                type = "*/*"
-                putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("application/zip", "application/octet-stream"))
+                type = "application/octet-stream"
+                putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("application/x-modrinth-modpack", "application/zip", "application/octet-stream"))
             }
             startActivityForResult(intent, REQUEST_MODPACK_FILE)
         })
@@ -462,6 +491,104 @@ class MainActivity : Activity() {
 
     private fun panelButton(title: String, subtitle: String, action: () -> Unit): LinearLayout =
         panelButton(title, subtitle).apply { setOnClickListener { action() } }
+
+    private fun showModrinthPanel() {
+        val panel = panelContainer()
+        panel.addView(panelTitle("MODRINTH • MODPACK LIBRARY"))
+        panel.addView(panelSubtitle("Browse community modpacks and install their latest release"))
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        val search = EditText(this).apply {
+            hint = "Search modpacks…"; setSingleLine(true); setTextColor(Color.WHITE); setHintTextColor(Color.LTGRAY)
+            background = roundedBackground(Color.rgb(28, 15, 49), Color.rgb(177, 48, 255), 14)
+            setPadding(dp(12), dp(9), dp(12), dp(9))
+        }
+        row.addView(search, LinearLayout.LayoutParams(0, dp(46), 1f))
+        val searchButton = TextView(this).apply {
+            text = "⌕"; textSize = 25f; gravity = Gravity.CENTER; setTextColor(Color.WHITE)
+            background = roundedBackground(Color.rgb(92, 19, 145), Color.rgb(199, 72, 255), 14)
+        }
+        row.addView(searchButton, LinearLayout.LayoutParams(dp(48), dp(46)).apply { marginStart = dp(8) })
+        panel.addView(row, panelParams())
+        val results = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        panel.addView(results, panelParams())
+        fun searchPacks() {
+            val term = search.text.toString().trim()
+            results.removeAllViews(); results.addView(panelSubtitle("SEARCHING MODRINTH…"))
+            Thread {
+                try {
+                    val packs = modrinthManager.search(term)
+                    runOnUiThread {
+                        results.removeAllViews()
+                        if (packs.isEmpty()) results.addView(panelSubtitle("No modpacks found. Try another search."))
+                        packs.forEach { pack ->
+                            val card = panelButton(pack.title, "${pack.downloads} downloads • ${pack.description.take(100)}")
+                            card.setOnClickListener { installModrinthPack(pack) }
+                            results.addView(card)
+                        }
+                    }
+                } catch (e: Exception) {
+                    runOnUiThread { results.removeAllViews(); results.addView(panelSubtitle("Modrinth error: ${e.message ?: "network error"}")) }
+                }
+            }.start()
+        }
+        searchButton.setOnClickListener { searchPacks() }
+        panel.addView(panelButton("TRENDING MODPACKS", "Load popular Modrinth packs") { searchPacks() })
+        showPanel("VRX • MODRINTH", panel)
+        searchPacks()
+    }
+
+    private fun installModrinthPack(pack: ModrinthManager.Modpack) {
+        val progress = ProgressDialog(this).apply {
+            setTitle("Modrinth • ${pack.title}"); setMessage("Preparing download…")
+            setProgressStyle(ProgressDialog.STYLE_HORIZONTAL); max = 100; setCancelable(false); show()
+        }
+        Thread {
+            try {
+                val result = modrinthManager.installProject(pack) { value, message ->
+                    runOnUiThread { if (!isFinishing) { progress.progress = value; progress.setMessage(message) } }
+                }
+                runOnUiThread {
+                    progress.dismiss()
+                    preferences.edit().putString("selected_version", result.gameVersion)
+                        .putString("selected_loader", result.loaders.firstOrNull() ?: "Vanilla")
+                        .putString("selected_modpack", result.title).putString("selected_modpack_path", result.folder.absolutePath).apply()
+                    refreshSelectedVersion()
+                    AlertDialog.Builder(this).setTitle("Modpack installed")
+                        .setMessage("${result.title}\nMinecraft: ${result.gameVersion}\nLoader: ${result.loaders.joinToString().ifBlank { "Not specified" }}\nFiles: ${result.filesInstalled}\n\nPack files are saved in VRX storage. Game runtime and launch integration are still required before Play can run it.")
+                        .setPositiveButton("OK", null).show()
+                }
+            } catch (e: Exception) {
+                runOnUiThread { progress.dismiss(); showMessage("Modpack install failed: ${e.message ?: "unknown error"}") }
+            }
+        }.start()
+    }
+
+    private fun installImportedModpack(uri: Uri) {
+        val progress = ProgressDialog(this).apply {
+            setTitle("VRX Modpack Installer"); setMessage("Reading .mrpack…")
+            setProgressStyle(ProgressDialog.STYLE_HORIZONTAL); max = 100; setCancelable(false); show()
+        }
+        Thread {
+            try {
+                val archive = File(cacheDir, "vrx-import-${System.currentTimeMillis()}.mrpack")
+                contentResolver.openInputStream(uri)?.use { input -> archive.outputStream().use { input.copyTo(it) } }
+                    ?: throw IllegalStateException("Could not read selected file.")
+                val result = modrinthManager.installArchive(archive, "imported-${System.currentTimeMillis()}") { value, message ->
+                    runOnUiThread { if (!isFinishing) { progress.progress = value; progress.setMessage(message) } }
+                }
+                runOnUiThread {
+                    progress.dismiss()
+                    preferences.edit().putString("selected_version", result.gameVersion)
+                        .putString("selected_loader", result.loaders.firstOrNull() ?: "Vanilla")
+                        .putString("selected_modpack", result.title).putString("selected_modpack_path", result.folder.absolutePath).apply()
+                    refreshSelectedVersion()
+                    showMessage("${result.title} installed. Game launch integration is still pending.")
+                }
+            } catch (e: Exception) {
+                runOnUiThread { progress.dismiss(); showMessage("Import failed: ${e.message ?: "not a valid Modrinth .mrpack"}") }
+            }
+        }.start()
+    }
 
     private fun showMusicPanel() {
         val panel = panelContainer()
@@ -628,12 +755,7 @@ class MainActivity : Activity() {
         }
         if (resultCode == RESULT_OK && requestCode == REQUEST_MODPACK_FILE) {
             val uri = data?.data ?: return
-            try {
-                val folder = File(filesDir, "modpacks").apply { mkdirs() }
-                val file = File(folder, "imported_modpack_${System.currentTimeMillis()}.zip")
-                contentResolver.openInputStream(uri)?.use { input -> file.outputStream().use { input.copyTo(it) } }
-                showMessage("Modpack archive imported. Automatic installation is not connected yet.")
-            } catch (_: Exception) { showMessage("Could not import this modpack file.") }
+            installImportedModpack(uri)
             return
         }
         if (requestCode == REQUEST_GAME_DIRECTORY && resultCode == RESULT_OK) {
