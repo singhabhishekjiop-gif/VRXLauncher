@@ -14,7 +14,6 @@ import android.view.Gravity
 import android.view.View
 import android.view.animation.DecelerateInterpolator
 import android.widget.LinearLayout
-import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.SeekBar
 import android.widget.TextView
@@ -196,7 +195,7 @@ class MainActivity : Activity() {
 
     private fun showControlLayoutEditor() {
         val saved = preferences.getString("custom_controls_layout", null)
-        val editor = ControlLayoutEditorView(this, saved, true)
+        var editor = ControlLayoutEditorView(this, saved, true)
         val dialog = Dialog(this)
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -227,9 +226,9 @@ class MainActivity : Activity() {
         }
         val reset = panelButton("RESET", "Restore reference positions").apply {
             setOnClickListener {
-                val fresh = ControlLayoutEditorView(this@MainActivity, null, true)
                 root.removeView(editor)
-                root.addView(fresh, 2, LinearLayout.LayoutParams(-1, 0, 1f))
+                editor = ControlLayoutEditorView(this@MainActivity, null, true)
+                root.addView(editor, 2, LinearLayout.LayoutParams(-1, 0, 1f))
                 showMessage("Reference layout restored. Save to apply.")
             }
         }
