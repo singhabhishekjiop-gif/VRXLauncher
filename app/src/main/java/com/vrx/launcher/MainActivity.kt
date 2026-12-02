@@ -14,6 +14,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.animation.DecelerateInterpolator
 import android.widget.LinearLayout
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.SeekBar
 import android.widget.TextView
@@ -161,15 +162,94 @@ class MainActivity : Activity() {
 
     private fun showControlSettingsPanel() {
         val panel = panelContainer()
+        val active = preferences.getString("active_control_layout", "Default") ?: "Default"
         panel.addView(panelTitle("CONTROL SETTINGS"))
-        panel.addView(panelSubtitle("Touch and external input behaviour"))
-        addPreferenceToggle(panel, "Disable double tap to swap items", "disable_double_tap")
-        addPreferenceSlider(panel, "Long press trigger delay", "long_press_delay", 100, 1000, 300, " ms")
-        addPreferenceSlider(panel, "Control layout scaling", "control_scale", 50, 200, 100, "%")
-        panel.addView(settingRow("CONTROL LAYOUT", "Manage and edit touch layouts") { showMessage("Control layout editor will connect to the in-game controls system.") })
-        panel.addView(settingRow("CONTROLLER SETTINGS", "Remap buttons and joystick deadzone") { showMessage("Controller remapping will be enabled with controller input integration.") })
-        panel.addView(panelButton("BACK", "Settings categories").apply { setOnClickListener { showSettingsPanel() } })
+        panel.addView(panelSubtitle("Choose your Minecraft touch layout"))
+        panel.addView(panelCard().apply {
+            addView(panelText("ACTIVE LAYOUT", 11, Color.rgb(204, 91, 255), true))
+            addView(panelText(active.uppercase(), 18, Color.WHITE, true))
+        })
+        panel.addView(panelButton("DEFAULT CONTROLS", "Classic Minecraft touch buttons") {
+            preferences.edit().putString("active_control_layout", "Default").apply()
+            showControlSettingsPanel()
+        })
+        panel.addView(panelButton("CUSTOM CONTROLS", "Your Zalith-inspired PAINN09 layout") {
+            preferences.edit().putString("active_control_layout", "Custom").apply()
+            showControlSettingsPanel()
+        })
+        panel.addView(panelButton("EDIT CUSTOM LAYOUT", "Drag F3, TAB, joystick, PRI/SEC and action keys") {
+            showControlLayoutEditor()
+        })
+        panel.addView(panelSubtitle("LAYOUT & INPUT"))
+        addPreferenceSlider(panel, "Control size", "control_scale", 50, 150, 100, "%")
+        addPreferenceSlider(panel, "Control opacity", "control_opacity", 20, 100, 82, "%")
+        addPreferenceToggle(panel, "Show touch controls", "touch_controls_enabled", true)
+        addPreferenceToggle(panel, "Show button labels", "touch_control_labels", true)
+        addPreferenceToggle(panel, "Vibration feedback", "control_vibration")
+        panel.addView(settingRow("CONTROLLER SETTINGS", "Gamepad mapping and sensitivity") {
+            showMessage("Controller mapping is queued for the game input bridge.")
+        })
+        panel.addView(panelSubtitle("The selected layout and editor positions are saved on this device. The live overlay will activate when the Minecraft game screen/input bridge is integrated."))
+        panel.addView(panelButton("BACK", "Settings categories") { showSettingsPanel() })
         showPanel("VRX • CONTROLS", panel)
+    }
+
+    private fun showControlLayoutEditor() {
+        val saved = preferences.getString("custom_controls_layout", null)
+        val editor = ControlLayoutEditorView(this, saved, true)
+        val dialog = Dialog(this)
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(12), dp(10), dp(12), dp(10))
+            setBackgroundColor(Color.rgb(8, 7, 12))
+        }
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val back = TextView(this).apply {
+            text = "‹"; textSize = 30f; gravity = Gravity.CENTER
+            setTextColor(Color.WHITE)
+            background = roundedBackground(Color.rgb(43, 15, 67), Color.rgb(190, 54, 255), 14)
+        }
+        header.addView(back, LinearLayout.LayoutParams(dp(44), dp(42)))
+        header.addView(panelText("CUSTOM CONTROLS EDITOR", 16, Color.WHITE, true).apply {
+            setPadding(dp(12), 0, 0, 0)
+        }, LinearLayout.LayoutParams(0, -2, 1f))
+        root.addView(header)
+        root.addView(panelText("Drag any control to move it. Save to keep your layout.", 11, Color.LTGRAY, false))
+        root.addView(editor, LinearLayout.LayoutParams(-1, 0, 1f).apply {
+            topMargin = dp(8); bottomMargin = dp(8)
+        })
+        val actions = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+        }
+        val reset = panelButton("RESET", "Restore reference positions").apply {
+            setOnClickListener {
+                val fresh = ControlLayoutEditorView(this@MainActivity, null, true)
+                root.removeView(editor)
+                root.addView(fresh, 2, LinearLayout.LayoutParams(-1, 0, 1f))
+                showMessage("Reference layout restored. Save to apply.")
+            }
+        }
+        val save = panelButton("SAVE LAYOUT", "Save custom control positions").apply {
+            setOnClickListener {
+                preferences.edit().putString("custom_controls_layout", editor.exportJson())
+                    .putString("active_control_layout", "Custom").apply()
+                dialog.dismiss()
+                showMessage("Custom control layout saved.")
+                showControlSettingsPanel()
+            }
+        }
+        actions.addView(reset, LinearLayout.LayoutParams(0, dp(54), 1f).apply { marginEnd = dp(6) })
+        actions.addView(save, LinearLayout.LayoutParams(0, dp(54), 1f).apply { marginStart = dp(6) })
+        root.addView(actions)
+        dialog.setContentView(root)
+        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        dialog.show()
+        dialog.window?.setLayout(-1, -1)
+        back.setOnClickListener { dialog.dismiss() }
     }
 
     private fun showGameSettingsPanel() {
