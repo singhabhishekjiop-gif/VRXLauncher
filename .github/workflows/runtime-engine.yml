@@ -13,6 +13,7 @@ jobs:
   build-runtime-engine:
     name: Build Android Minecraft runtime
     runs-on: ubuntu-22.04
+    timeout-minutes: 90
     steps:
       - name: Checkout VRX integration branch
         uses: actions/checkout@v4
@@ -42,6 +43,13 @@ jobs:
           repo: AngelAuraMC/angelauramc-openjdk-build
           branch: buildjre8
           name: jre8-pojav
+
+      - name: Verify Android build environment
+        run: |
+          java -version
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          test -d "$ANDROID_HOME/platforms/android-37" || { echo "Android SDK platform 37 is missing on runner"; exit 1; }
+          test -d "$ANDROID_HOME/ndk/27.3.13750724" || { echo "Android NDK 27.3.13750724 is missing on runner"; exit 1; }
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
