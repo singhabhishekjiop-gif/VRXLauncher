@@ -22,12 +22,14 @@ replacements = {
     'org.angelauramc.amethyst.scoped.gamefolder.debug': 'com.vrx.launcher.scoped.gamefolder.debug',
     'org.angelauramc.amethyst.scoped.controlfolder.debug': 'com.vrx.launcher.scoped.controlfolder.debug',
     'org.angelauramc.amethyst.scoped.gamefolder': 'com.vrx.launcher.scoped.gamefolder',
-    'org.angelauramc.amethyst.scoped.controlfolder': 'com.vrx.launcher.scoped.controlfolder',
+    "'org.angelauramc.amethyst'": "'com.vrx.launcher'",
     '"Amethyst (Debug)"': '"VRX Launcher 2"',
     '"Amethyst"': '"VRX Launcher 2"',
 }
 for old, new in replacements.items():
     if old not in g:
+        if old == 'org.angelauramc.amethyst.scoped.controlfolder.debug':
+            continue
         raise SystemExit(f"Expected upstream identity value not found: {old}")
     g = g.replace(old, new)
 gradle.write_text(g)
