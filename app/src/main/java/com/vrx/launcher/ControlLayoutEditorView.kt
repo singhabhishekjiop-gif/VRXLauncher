@@ -16,7 +16,7 @@ class ControlLayoutEditorView(
     initialJson: String?,
     customPreset: Boolean
 ) : View(context) {
-    private data class Item(
+    data class Item(
         var label: String, var x: Float, var y: Float,
         var w: Float, var h: Float, var round: Boolean = false
     )
