@@ -1,0 +1,56 @@
+name: VRX Runtime Engine Integration Check
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "engine/amethyst-integration"
+
+permissions:
+  contents: read
+
+jobs:
+  build-runtime-engine:
+    name: Build Android Minecraft runtime
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout VRX integration branch
+        uses: actions/checkout@v4
+        with:
+          path: vrx
+
+      - name: Checkout Amethyst Android engine
+        uses: actions/checkout@v4
+        with:
+          repository: AngelAuraMC/Amethyst-Android
+          ref: v3_openjdk
+          path: engine/Amethyst-Android
+          submodules: recursive
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android build components
+        run: |
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager "platforms;android-37" "build-tools;37.0.0" "ndk;27.3.13750724"
+
+      - name: Build Amethyst runtime baseline
+        working-directory: engine/Amethyst-Android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon :app_pojavlauncher:assembleDebug
+
+      - name: Upload runtime baseline APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: VRX-runtime-engine-baseline
+          path: engine/Amethyst-Android/app_pojavlauncher/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
