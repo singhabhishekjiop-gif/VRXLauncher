@@ -22,8 +22,8 @@ class MinecraftInstaller(private val root: File) {
         val clientUrl = client.optString("url")
         require(clientUrl.startsWith("https://")) { "Invalid client download URL." }
         val clientFile = File(versionDir, "$version.jar")
-        val files = ArrayList<Pair<String, String>>()
-        files.add(Pair(clientUrl, clientFile.absolutePath))
+        val files = ArrayList<Triple<String, String, String?>>()
+        files.add(Triple(clientUrl, clientFile.absolutePath, client.optString("sha1").takeIf { it.isNotBlank() }))
         val libraries = metadata.optJSONArray("libraries")
         if (libraries != null) {
             for (i in 0 until libraries.length()) {
@@ -31,12 +31,12 @@ class MinecraftInstaller(private val root: File) {
                 val url = artifact.optString("url")
                 val path = artifact.optString("path")
                 if (url.startsWith("https://") && path.isNotBlank() && !path.contains("..")) {
-                    files.add(Pair(url, File(root, "libraries/$path").absolutePath))
+                    files.add(Triple(url, File(root, "libraries/$path").absolutePath, artifact.optString("sha1").takeIf { it.isNotBlank() }))
                 }
             }
         }
         val assetIndex = metadata.optJSONObject("assetIndex")
-        var assetFiles = emptyList<Pair<String, String>>()
+        var assetFiles = emptyList<Triple<String, String, String?>>()
         var assetBytes = 0L
         if (assetIndex != null) {
             val indexId = assetIndex.optString("id")
@@ -46,7 +46,7 @@ class MinecraftInstaller(private val root: File) {
                 progress(5 + p / 20, "Downloading asset index…")
             }
             val objects = JSONObject(indexFile.readText()).optJSONObject("objects")
-            val list = ArrayList<Pair<String, String>>()
+            val list = ArrayList<Triple<String, String, String?>>()
             if (objects != null) {
                 val keys = objects.keys()
                 while (keys.hasNext()) {
@@ -55,7 +55,7 @@ class MinecraftInstaller(private val root: File) {
                     val hash = obj.optString("hash")
                     if (hash.length == 40) {
                         val target = File(root, "assets/objects/${hash.substring(0, 2)}/$hash")
-                        list.add(Pair("https://resources.download.minecraft.net/${hash.substring(0, 2)}/$hash", target.absolutePath))
+                        list.add(Triple("https://resources.download.minecraft.net/${hash.substring(0, 2)}/$hash", target.absolutePath, hash))
                         assetBytes += obj.optLong("size", 0L)
                     }
                 }
@@ -68,7 +68,7 @@ class MinecraftInstaller(private val root: File) {
         all.forEachIndexed { index, pair ->
             val target = File(pair.second)
             val before = target.length()
-            download(pair.first, target, null) { _ ->
+            download(pair.first, target, pair.third) { _ ->
                 val fraction = ((index + 1) * 100 / all.size.coerceAtLeast(1))
                 progress(25 + fraction * 75 / 100, "Installing game files… ${index + 1}/${all.size}")
             }
