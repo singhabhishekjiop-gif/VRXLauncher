@@ -18,11 +18,11 @@ strings = Path(sys.argv[2])
 g = gradle.read_text()
 replacements = {
     'applicationId "org.angelauramc.amethyst"': 'applicationId "com.vrx.launcher"',
-    '"org.angelauramc.amethyst.debug"': '"com.vrx.launcher.debug"',
-    '"org.angelauramc.amethyst.scoped.gamefolder.debug"': '"com.vrx.launcher.scoped.gamefolder.debug"',
-    '"org.angelauramc.amethyst.scoped.controlfolder.debug"': '"com.vrx.launcher.scoped.controlfolder.debug"',
-    '"org.angelauramc.amethyst.scoped.gamefolder"': '"com.vrx.launcher.scoped.gamefolder"',
-    '"org.angelauramc.amethyst.scoped.controlfolder"': '"com.vrx.launcher.scoped.controlfolder"',
+    'org.angelauramc.amethyst.debug': 'com.vrx.launcher.debug',
+    'org.angelauramc.amethyst.scoped.gamefolder.debug': 'com.vrx.launcher.scoped.gamefolder.debug',
+    'org.angelauramc.amethyst.scoped.controlfolder.debug': 'com.vrx.launcher.scoped.controlfolder.debug',
+    'org.angelauramc.amethyst.scoped.gamefolder': 'com.vrx.launcher.scoped.gamefolder',
+    'org.angelauramc.amethyst.scoped.controlfolder': 'com.vrx.launcher.scoped.controlfolder',
     '"Amethyst (Debug)"': '"VRX Launcher 2"',
     '"Amethyst"': '"VRX Launcher 2"',
 }
