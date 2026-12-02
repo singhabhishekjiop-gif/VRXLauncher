@@ -44,6 +44,9 @@ jobs:
           branch: buildjre8
           name: jre8-pojav
 
+      - name: Apply VRX app identity
+        run: bash vrx/scripts/prepare-vrx-engine.sh engine/Amethyst-Android
+
       - name: Verify Android build environment
         run: |
           java -version
