@@ -47,14 +47,8 @@ jobs:
       - name: Apply VRX app identity
         run: bash vrx/scripts/prepare-vrx-engine.sh engine/Amethyst-Android
 
-      - name: Install required Android SDK components
-        run: |
-          java -version
-          echo "ANDROID_HOME=$ANDROID_HOME"
-          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-          test -x "$SDKMANAGER"
-          yes | "$SDKMANAGER" --licenses
-          yes | "$SDKMANAGER" --install "platforms;android-37" "build-tools;37.0.0" "ndk;27.3.13750724"
+      - name: Verify Java environment
+        run: java -version
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
